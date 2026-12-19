@@ -17,12 +17,14 @@ st.textContent=`#tabbar,#mtop,#msheet,#mscrim{display:none}
  header{padding:max(8px,env(safe-area-inset-top)) 12px 8px!important;flex-wrap:nowrap!important}
  header #sync{margin-left:auto;font-size:12px}
  #mtop{display:flex;gap:4px}
- #mtop button,#tabbar a{background:none;border:0;color:var(--ink);display:grid;place-items:center;width:44px;height:44px;border-radius:12px;padding:0;-webkit-tap-highlight-color:transparent}
+ #mtop button,#tabbar a{background:none;border:0;color:#000;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;padding:0;-webkit-tap-highlight-color:transparent}
  #mtop button[aria-current]{color:#d19e2c}
  main{margin:0!important;border-radius:0!important;padding-bottom:0!important}
  #tabbar{color:#15342e;display:flex;justify-content:space-around;align-items:center;background:var(--top);border-top:1px solid #15342e1f;padding:6px 6px max(6px,env(safe-area-inset-bottom));flex:none}
- #tabbar a{color:inherit;width:56px;opacity:.45;text-decoration:none}
- #tabbar a[aria-current]{opacity:1}
+ #tabbar a{color:#000;width:56px;text-decoration:none}
+ #tabbar a[aria-current] svg{stroke-width:2.7}
+ #tabbar a[aria-label=SONNY]{color:#15342e}
+ #tabbar a[aria-label=SONNY][aria-current] .shine{transform:scale(1.12)}
  #tabbar .shine{width:50px;height:12px;background:currentColor;-webkit-mask:url(shine-mask.png) center/contain no-repeat;mask:url(shine-mask.png) center/contain no-repeat}
  #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}#toast:not(.on){visibility:hidden}
  .banner:has(#imp){display:none!important}
