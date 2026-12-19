@@ -56,7 +56,7 @@ document.addEventListener('visibilitychange',()=>{
 // header switch
 async function addSwitch(){
   if(!ok)return;
-  try{if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return}catch(e){return}
+  let av=true;try{av=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){}if(!av&&!isIOS)return;
   const h=document.querySelector('header');if(!h||document.getElementById('lockbtn'))return;
   const b=document.createElement('button');b.id='lockbtn';b.className='ghost';b.type='button';
   b.style.cssText='padding:6px 12px;min-height:34px;font-size:13px';
