@@ -404,6 +404,7 @@ main .hero{background:linear-gradient(180deg,var(--hc,#15342e) 0%,color-mix(in s
 main .pill.today{color:#7a5608;background:#d19e2c33}
 .sys .pill.today{color:#e8c46a}
 </style>
+<style>#jadd{border-style:dashed!important;opacity:.85}.jdel{margin-top:14px;font-size:13px!important}</style>
 </head>
 <body>
 <script src="lock.js"></script>
@@ -696,15 +697,25 @@ function zoom(to,from){const w=$('world');if(!w||matchMedia('(prefers-reduced-mo
  setTimeout(()=>{ui.mapPath=to;render();const w2=$('world');if(!w2)return;w2.style.transition='none';w2.style.transform=from?'scale(.45)':'scale(1.8)';w2.style.opacity=0;w2.offsetWidth;w2.style.transition='';w2.style.transform='none';w2.style.opacity=1},360)}
 
 /* JOURNAL */
-const JS=[{id:'quotes',name:'Quotes',one:'quote',c:'#e3b448',ph:'The quote, who said it, why it hit…'},{id:'dumps',name:'Mind dumps',one:'mind dump',c:'#c3a6e0',ph:'Get it all out. No editing, no judging.'},{id:'songs',name:'Songs / lyrics',one:'song',c:'#d19e2c',ph:'Verse, hook, bridge…'},{id:'misc',name:'Misc',one:'page',c:'#7fb0d0',ph:'Prayers, plans, anything.'}];
-const secOf=p=>JS.some(x=>x.id===p.sec)?p.sec:'misc';
+const JS_DEF=[{id:'quotes',name:'Quotes',one:'quote',c:'#e3b448',ph:'The quote, who said it, why it hit…'},{id:'dumps',name:'Mind dumps',one:'mind dump',c:'#c3a6e0',ph:'Get it all out. No editing, no judging.'},{id:'songs',name:'Songs / lyrics',one:'song',c:'#d19e2c',ph:'Verse, hook, bridge…'},{id:'misc',name:'Misc',one:'page',c:'#7fb0d0',ph:'Prayers, plans, anything.'}];
+let JS=JS_DEF.slice();const JCOL=['#e3b448','#c3a6e0','#d19e2c','#7fb0d0','#8fd19e','#f08a6c','#e07fb5','#b7c95a'];
+const jFall=()=>(JS.find(x=>x.id==='misc')||JS[0]).id;
+const secOf=p=>JS.some(x=>x.id===p.sec)?p.sec:jFall();
+function saveJS(){const body={tabs:JSON.parse(JSON.stringify(JS)),updated:Date.now()};if(db)write('sys/journal',()=>db.doc('sys/journal').set(body));render()}
+document.addEventListener('click',e=>{const t=e.target.closest('#jadd,#jdel');if(!t)return;
+ if(t.id==='jadd'){const n=(prompt('Name for the new tab:')||'').trim().slice(0,40);if(!n)return;
+  const id='t'+Date.now().toString(36);JS.push({id,name:n,one:'entry',c:JCOL[JS.length%JCOL.length],ph:'Write anything.'});ui.jsec=id;ui.page=null;try{localStorage.setItem('map-jsec',id)}catch(e){}saveJS();flash('Added the '+n+' tab');return}
+ const sec=JS.find(x=>x.id===ui.jsec);if(!sec)return;if(JS.length<2){flash('You need at least one tab');return}
+ const rest=JS.filter(x=>x.id!==sec.id);const to=(rest.find(x=>x.id==='misc')||rest[0]);const mine=[...pages.values()].filter(p=>secOf(p)===sec.id);
+ if(!confirm(mine.length?'Delete the "'+sec.name+'" tab? Its '+mine.length+' '+(mine.length>1?'entries':'entry')+' will move to "'+to.name+'", nothing gets deleted.':'Delete the empty "'+sec.name+'" tab?'))return;
+ flushPage();mine.forEach(p=>{p.sec=to.id;p.updated=Date.now();savePage({...p})});JS=rest;ui.jsec=to.id;ui.page=null;try{localStorage.setItem('map-jsec',to.id)}catch(e){}saveJS();flash('Deleted the tab'+(mine.length?', moved '+mine.length+' to '+to.name:''))});
 function vJournal(){if(!ui.jsec){try{ui.jsec=localStorage.getItem('map-jsec')}catch(e){}}const sec=JS.find(x=>x.id===ui.jsec)||JS[0];ui.jsec=sec.id;
  const all=[...pages.values()];const ps=all.filter(x=>secOf(x)===sec.id).sort((a,b)=>(b.updated||0)-(a.updated||0));
  if(!ui.page||!pages.has(ui.page)||secOf(pages.get(ui.page))!==sec.id)ui.page=ps[0]?.id||null;const p=pages.get(ui.page);
  return `<div class="pad"><div class="wrap"><h2>Journal</h2>
- <div class="jtabs" role="tablist" aria-label="Journal sections">${JS.map(x=>`<button role="tab" class="jtab" data-jsec="${x.id}" aria-selected="${x.id===sec.id}" style="--c:${x.c}">${x.name}<small>${all.filter(y=>secOf(y)===x.id).length}</small></button>`).join('')}</div>
- <div class="notes" style="--c:${sec.c}"><div class="plist"><button class="ghost" id="newpage">+ New ${sec.one}</button>${ps.map(x=>`<button data-page="${x.id}" ${x.id===ui.page?'aria-current="page"':''}>${esc(x.title||'Untitled')}</button>`).join('')}</div>
- ${p?`<div class="editor"><input id="ptitle" value="${esc(p.title)}" placeholder="Untitled" aria-label="Page title"><textarea id="pbody" placeholder="${esc(sec.ph)}" aria-label="Page text">${esc(p.body||'')}</textarea><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="hint" id="psaved">Saves as you type</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="psec" class="psec" aria-label="Move to section">${JS.map(x=>`<option value="${x.id}" ${x.id===sec.id?'selected':''}>In: ${x.name}</option>`).join('')}</select><button class="ghost danger" id="pdel">Delete</button></span></div></div>`:`<p class="empty">No ${sec.name.toLowerCase()} yet. Tap "+ New ${sec.one}".</p>`}</div></div></div>`}
+ <div class="jtabs" role="tablist" aria-label="Journal sections">${JS.map(x=>`<button role="tab" class="jtab" data-jsec="${x.id}" aria-selected="${x.id===sec.id}" style="--c:${x.c}">${esc(x.name)}<small>${all.filter(y=>secOf(y)===x.id).length}</small></button>`).join('')}<button class="jtab jadd" id="jadd" aria-label="Add a tab" title="Add a tab">+ Tab</button></div>
+ <div class="notes" style="--c:${sec.c}"><div class="plist"><button class="ghost" id="newpage">+ New ${sec.one}</button>${ps.map(x=>`<button data-page="${x.id}" ${x.id===ui.page?'aria-current="page"':''}>${esc(x.title||'Untitled')}</button>`).join('')}${JS.length>1?`<button class="ghost danger jdel" id="jdel">Delete "${esc(sec.name)}" tab</button>`:''}</div>
+ ${p?`<div class="editor"><input id="ptitle" value="${esc(p.title)}" placeholder="Untitled" aria-label="Page title"><textarea id="pbody" placeholder="${esc(sec.ph)}" aria-label="Page text">${esc(p.body||'')}</textarea><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="hint" id="psaved">Saves as you type</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="psec" class="psec" aria-label="Move to section">${JS.map(x=>`<option value="${x.id}" ${x.id===sec.id?'selected':''}>In: ${esc(x.name)}</option>`).join('')}</select><button class="ghost danger" id="pdel">Delete</button></span></div></div>`:`<p class="empty">No ${esc(sec.name.toLowerCase())} yet. Tap "+ New ${sec.one}".</p>`}</div></div></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-jsec]');if(!t)return;flushPage();ui.jsec=t.dataset.jsec;try{localStorage.setItem('map-jsec',ui.jsec)}catch(e){}ui.page=null;render()});
 document.addEventListener('change',e=>{if(e.target.id!=='psec')return;const p=pages.get(ui.page);if(!p)return;p.sec=e.target.value;p.updated=Date.now();savePage({...p});ui.jsec=p.sec;try{localStorage.setItem('map-jsec',ui.jsec)}catch(e){}render();flash('Moved to '+JS.find(x=>x.id===p.sec).name)});
 
@@ -1016,7 +1027,7 @@ const timer=setTimeout(()=>{if(!loaded.i)$('sync').textContent='Still connecting
 (async()=>{db=OFF?offlineDb():await window.MAPUSE('db');if(OFF)$('sync').textContent='Offline copy';
  if(!db){db=false;loaded.i=true;$('sync').textContent='Offline';$('main').innerHTML='<div class="pad"><p class="note">Your saved stuff can\'t be reached from here. Open this page in Claude while signed in.</p></div>';return}
  db.collection('items').onSnapshot(s=>{items.clear();s.docs.forEach(d=>items.set(d.id,{id:d.id,...d.data()}));if(!s.metadata.fromCache){loaded.i=true;clearTimeout(timer);$('sync').textContent=OFF?'Offline copy':'Saved'}else if(!loaded.i&&s.size){loaded.i=true}render()},e=>{$('sync').textContent='Can\'t sync right now';loaded.i=true;render()});
- db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='config');sysCfg=d?{...d.data()}:null;if(!s.metadata.fromCache)sl.a=1;sysLoaded=!!(sl.a&&sl.b);render()},()=>{});
+ db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='config');{const jd=s.docs.find(x=>x.id==='journal');const tb=jd&&jd.data().tabs;if(Array.isArray(tb)&&tb.length)JS=tb.filter(x=>x&&x.id&&x.name);}sysCfg=d?{...d.data()}:null;if(!s.metadata.fromCache)sl.a=1;sysLoaded=!!(sl.a&&sl.b);render()},()=>{});
  db.collection('days').onSnapshot(s=>{days.clear();s.docs.forEach(d=>days.set(d.id,{...d.data()}));if(!s.metadata.fromCache)sl.b=1;sysLoaded=!!(sl.a&&sl.b);render()},()=>{});
  db.collection('releases').onSnapshot(s=>{rels.clear();s.docs.forEach(d=>rels.set(d.id,{id:d.id,...d.data(),...(relPend[d.id]||{})}));if(view==='sonny')render()},()=>{});
  db.collection('plans').onSnapshot(s=>{plans.clear();s.docs.forEach(d=>plans.set(d.id,{...d.data()}));if(!s.metadata.fromCache)plansLoaded=true;if(view==='today'||view==='log')render()},()=>{plansLoaded=true});
