@@ -405,6 +405,7 @@ main .pill.today{color:#7a5608;background:#d19e2c33}
 .sys .pill.today{color:#e8c46a}
 </style>
 <style>#jadd{border-style:dashed!important;opacity:.85}.jdel{margin-top:14px;font-size:13px!important}</style>
+<style>.bak .bakbtns{display:flex;gap:8px;flex-wrap:wrap}.bak span:first-child{flex:1 1 260px;line-height:1.45}</style>
 </head>
 <body>
 <script src="lock.js"></script>
@@ -641,7 +642,7 @@ function vHome(){const t=today(),wk=addDays(t,7);const open=[...items.values()].
  ${stuck.length?`<h3>Attempted but thwarted</h3>${list(stuck,1)}`:''}</div>
  <div class="zone"><h3>Zones</h3><div class="tiles">${tiles}</div></div>
  <div class="zone mapzone"><h3>Mind map</h3>${mapInner()}</div>
- ${OFF?`<div class="banner" style="margin-top:36px"><span>You're on the offline copy. Changes save on this computer. When you're back online, save them and bring them into MAP.</span><button class="btn" id="exp">Save changes for MAP</button></div>`:`<div class="banner" style="margin-top:36px"><span>Used the offline copy? Bring those changes in here.</span><button class="ghost" id="imp">Bring in offline changes</button></div>`}</div></div>`}
+ ${OFF?`<div class="banner" style="margin-top:36px"><span>You're on the offline copy. Changes save on this computer. When you're back online, save them and bring them into MAP.</span><button class="btn" id="exp">Save changes for MAP</button></div>`:`<div class="banner bak" style="margin-top:36px"><span><b>Backup</b><br>Save a copy of everything in MAP to your phone, computer or Google Drive. Restore puts back anything missing, and brings in offline-copy changes too.</span><span class="bakbtns"><button class="btn" id="bak">Download backup</button><button class="ghost" id="imp">Restore from file</button></span></div>`}</div></div>`}
 
 /* SPACE */
 function vSpace(sid){const s=spaces().find(x=>x.id===sid);if(!s)return `<div class="pad"><p class="empty">That space is gone. <a href="#home" style="color:#fff">Back home</a></p></div>`;
@@ -698,7 +699,7 @@ function zoom(to,from){const w=$('world');if(!w||matchMedia('(prefers-reduced-mo
 
 /* JOURNAL */
 const JS_DEF=[{id:'quotes',name:'Quotes',one:'quote',c:'#e3b448',ph:'The quote, who said it, why it hit…'},{id:'dumps',name:'Mind dumps',one:'mind dump',c:'#c3a6e0',ph:'Get it all out. No editing, no judging.'},{id:'songs',name:'Songs / lyrics',one:'song',c:'#d19e2c',ph:'Verse, hook, bridge…'},{id:'misc',name:'Misc',one:'page',c:'#7fb0d0',ph:'Prayers, plans, anything.'}];
-let JS=JS_DEF.slice();const JCOL=['#e3b448','#c3a6e0','#d19e2c','#7fb0d0','#8fd19e','#f08a6c','#e07fb5','#b7c95a'];
+let JS=JS_DEF.slice(),jsUpd=0;const JCOL=['#e3b448','#c3a6e0','#d19e2c','#7fb0d0','#8fd19e','#f08a6c','#e07fb5','#b7c95a'];
 const jFall=()=>(JS.find(x=>x.id==='misc')||JS[0]).id;
 const secOf=p=>JS.some(x=>x.id===p.sec)?p.sec:jFall();
 function saveJS(){const body={tabs:JSON.parse(JSON.stringify(JS)),updated:Date.now()};if(db)write('sys/journal',()=>db.doc('sys/journal').set(body));render()}
@@ -1014,12 +1015,22 @@ function exportChanges(){const data={map:1,at:Date.now(),items:Object.fromEntrie
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='MAP changes '+today()+'.json';document.body.appendChild(a);a.click();a.remove();flash('Saved. Open MAP online and tap "Bring in offline changes".')}
 const imp=document.createElement('input');imp.type='file';imp.accept='.json,application/json';imp.hidden=true;document.body.appendChild(imp);
 imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)return;let data;try{data=JSON.parse(await f.text())}catch(e){}
- if(!data||data.map!==1){flash('That isn\'t a MAP changes file');return}if(!db){flash('Can\'t reach your saved stuff right now');return}
+ if(!data||data.map!==1){flash('That isn\'t a MAP backup file');return}if(!db){flash('Can\'t reach your saved stuff right now');return}
  let n=0;const clean=d=>d&&typeof d==='object'&&!Array.isArray(d)?JSON.parse(JSON.stringify(d)):null;
- for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['sys',new Map(sysCfg?[['config',sysCfg]]:[])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
+ for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
   if(!have||(d.updated||0)>(have.updated||0)){const {id:_,...body}=d;write(col+'/'+id,()=>db.doc(col+'/'+id).set(body));n++}}}
  flash(n?'Brought in '+n+' change'+(n>1?'s':''):'Nothing new in that file. You\'re up to date.')});
-document.addEventListener('click',e=>{const t=e.target.closest('#exp,#imp');if(!t)return;if(t.id==='exp')exportChanges();else imp.click()});
+async function backup(){if(!db||!loaded.i){flash('Still loading your stuff, try again in a second');return}
+ const ex=o=>Object.fromEntries([...o].map(([id,x])=>{const {id:_,...d}=x;return [id,d]}));
+ const sys={};if(sysCfg)sys.config=sysCfg;sys.journal={tabs:JSON.parse(JSON.stringify(JS)),updated:jsUpd||Date.now()};
+ const data={map:1,backup:1,at:Date.now(),items:ex(items),pages:ex(pages),spaces:Object.fromEntries(spaceDocs),releases:ex(rels),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys};
+ const name='MAP backup '+today()+'.json',blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+ const n=items.size+pages.size;
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});flash('Backed up '+n+' things');return}catch(e){if(e&&e.name==='AbortError')return}}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ try{localStorage.setItem('map-last-backup',String(Date.now()))}catch(e){}flash('Backup saved: '+name)}
+document.addEventListener('click',e=>{if(e.target.closest('#bak')){backup();return}const t=e.target.closest('#exp,#imp');if(!t)return;if(t.id==='exp')exportChanges();else imp.click()});
 
 /* boot */
 route();
@@ -1027,7 +1038,7 @@ const timer=setTimeout(()=>{if(!loaded.i)$('sync').textContent='Still connecting
 (async()=>{db=OFF?offlineDb():await window.MAPUSE('db');if(OFF)$('sync').textContent='Offline copy';
  if(!db){db=false;loaded.i=true;$('sync').textContent='Offline';$('main').innerHTML='<div class="pad"><p class="note">Your saved stuff can\'t be reached from here. Open this page in Claude while signed in.</p></div>';return}
  db.collection('items').onSnapshot(s=>{items.clear();s.docs.forEach(d=>items.set(d.id,{id:d.id,...d.data()}));if(!s.metadata.fromCache){loaded.i=true;clearTimeout(timer);$('sync').textContent=OFF?'Offline copy':'Saved'}else if(!loaded.i&&s.size){loaded.i=true}render()},e=>{$('sync').textContent='Can\'t sync right now';loaded.i=true;render()});
- db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='config');{const jd=s.docs.find(x=>x.id==='journal');const tb=jd&&jd.data().tabs;if(Array.isArray(tb)&&tb.length)JS=tb.filter(x=>x&&x.id&&x.name);}sysCfg=d?{...d.data()}:null;if(!s.metadata.fromCache)sl.a=1;sysLoaded=!!(sl.a&&sl.b);render()},()=>{});
+ db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='config');{const jd=s.docs.find(x=>x.id==='journal');jsUpd=jd&&jd.data().updated||0;const tb=jd&&jd.data().tabs;if(Array.isArray(tb)&&tb.length)JS=tb.filter(x=>x&&x.id&&x.name);}sysCfg=d?{...d.data()}:null;if(!s.metadata.fromCache)sl.a=1;sysLoaded=!!(sl.a&&sl.b);render()},()=>{});
  db.collection('days').onSnapshot(s=>{days.clear();s.docs.forEach(d=>days.set(d.id,{...d.data()}));if(!s.metadata.fromCache)sl.b=1;sysLoaded=!!(sl.a&&sl.b);render()},()=>{});
  db.collection('releases').onSnapshot(s=>{rels.clear();s.docs.forEach(d=>rels.set(d.id,{id:d.id,...d.data(),...(relPend[d.id]||{})}));if(view==='sonny')render()},()=>{});
  db.collection('plans').onSnapshot(s=>{plans.clear();s.docs.forEach(d=>plans.set(d.id,{...d.data()}));if(!s.metadata.fromCache)plansLoaded=true;if(view==='today'||view==='log')render()},()=>{plansLoaded=true});
