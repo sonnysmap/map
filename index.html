@@ -406,6 +406,13 @@ main .pill.today{color:#7a5608;background:#d19e2c33}
 </style>
 <style>#jadd{border-style:dashed!important;opacity:.85}.jdel{margin-top:14px;font-size:13px!important}</style>
 <style>.bak .bakbtns{display:flex;gap:8px;flex-wrap:wrap}.bak span:first-child{flex:1 1 260px;line-height:1.45}</style>
+<style>.sv{margin-top:36px}.sv+.banner{margin-top:14px!important}.sv span:first-child{flex:1 1 260px;line-height:1.45}.sv small{display:block;opacity:.8;margin-top:4px}
+.svacts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.svacts li b{display:block;font-size:14px}.svacts li small{margin:0}
+.svset ol{margin:8px 0;padding-left:20px;line-height:1.5}.svset a{color:inherit;text-decoration:underline}
+.svform{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.svform input{flex:1 1 160px;min-width:0}
+li:has(>.svrow){flex-wrap:wrap}.svrow{order:9;flex:1 0 100%;display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 4px}
+.svsel{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;max-width:100%}
+.svb{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fc4c02;border:1px solid #fc4c0266;border-radius:99px;padding:2px 7px;align-self:center;white-space:nowrap}</style>
 </head>
 <body>
 <script src="lock.js"></script>
@@ -568,6 +575,87 @@ function sysState(){const t=today();let lv=1,streak=0,best=0;const hist=[];
  return {lv,base,okT,streak,best,stats,xp,hist,miss,missFrom:miss?hist[hist.length-miss].from:0}}
 function saveDay(t,doc){days.set(t,doc);if(db)write('days/'+t,()=>db.doc('days/'+t).set(doc))}
 function saveCfg(c){sysCfg={...c,updated:Date.now()};const body=JSON.parse(JSON.stringify(sysCfg));if(db)write('sys/config',()=>db.doc('sys/config').set(body));const t=today(),d=days.get(t);if(d)saveDay(t,{...d,core:coreIds(),updated:Date.now()});render()}
+/* STRAVA: workouts tick linked quests */
+let stv=null,stvBusy=false,stvErr='',svCodeDone=false;
+const SV='https://www.strava.com';
+const SV_CAT={any:['Any activity',null],strength:['Strength / calisthenics',['WeightTraining','Workout','Crossfit','HighIntensityIntervalTraining','StairStepper','Elliptical','RockClimbing']],run:['Run',['Run','TrailRun','VirtualRun']],walk:['Walk or hike',['Walk','Hike']],ride:['Ride',['Ride','VirtualRide','MountainBikeRide','GravelRide','EBikeRide','EMountainBikeRide']],yoga:['Yoga or pilates',['Yoga','Pilates']],swim:['Swim',['Swim']]};
+const SV_MIN=[0,10,15,20,30,45,60];
+const svMatch=(a,cat)=>{const c=SV_CAT[cat];return !!c&&(!c[1]||c[1].includes(a.type))};
+const svNice=t=>String(t||'').replace(/([a-z])([A-Z])/g,'$1 $2');
+function saveStv(f){stv={...(stv||{}),...f,updated:Date.now()};const body=JSON.parse(JSON.stringify(stv));if(db)write('sys/strava',()=>db.doc('sys/strava').set(body))}
+async function svPost(params){const r=await fetch(SV+'/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params)});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(r.status===400||r.status===401?'Strava didn\'t accept the connection. Tap Disconnect, then Connect again.':'Strava said '+r.status);e.status=r.status;throw e}return j}
+async function svToken(){if(stv.access&&(stv.expires|0)*1000>Date.now()+120000)return stv.access;
+ const j=await svPost({client_id:stv.clientId,client_secret:stv.secret,grant_type:'refresh_token',refresh_token:stv.refresh});
+ saveStv({access:j.access_token,refresh:j.refresh_token,expires:j.expires_at});return j.access_token}
+async function svSync(manual){if(stvBusy||!db||!stv||!stv.refresh)return;if(!navigator.onLine){if(manual)flash('You need internet to sync Strava');return}
+ stvBusy=true;stvErr='';if(manual)render();
+ try{let tok;try{tok=await svToken()}catch(e){const old=stv.refresh;await new Promise(r=>setTimeout(r,4000));if(stv.refresh!==old)tok=await svToken();else throw e}
+  const after=Math.floor((stv.lastSync?stv.lastSync-3*864e5:Date.now()-8*864e5)/1000);let got=[];
+  for(let p=1;p<=4;p++){const r=await fetch(SV+'/api/v3/athlete/activities?per_page=100&page='+p+'&after='+after,{headers:{Authorization:'Bearer '+tok}});
+   if(r.status===401){saveStv({access:null});throw new Error('Strava sign-in ran out. Tap Sync again.')}
+   if(r.status===429)throw new Error('Strava is busy. Try again in 15 minutes.');
+   if(!r.ok)throw new Error('Strava said '+r.status);const a=await r.json();got=got.concat(Array.isArray(a)?a:[]);if(!Array.isArray(a)||a.length<100)break}
+  const m=new Map((stv.acts||[]).map(a=>[String(a.id),a]));
+  got.forEach(a=>m.set(String(a.id),{id:a.id,name:String(a.name||'').slice(0,80),type:a.sport_type||a.type||'',day:String(a.start_date_local||'').slice(0,10),secs:(a.moving_time||a.elapsed_time)|0,dist:Math.round(a.distance||0),start:String(a.start_date||'')}));
+  saveStv({acts:[...m.values()].sort((a,b)=>b.start.localeCompare(a.start)).slice(0,60),lastSync:Date.now()});
+  const n=svApply();if(manual||n)flash(n?'Strava ticked off '+n+' quest'+(n>1?'s':''):'Strava is up to date')
+ }catch(e){stvErr=String(e&&e.message||e);if(manual)flash(stvErr)}finally{stvBusy=false;render()}}
+function svApply(){if(!sysLoaded||!stv||!stv.acts)return 0;const links=activeQ().filter(x=>x.strava&&SV_CAT[x.strava.cat]);if(!links.length)return 0;
+ const t=today(),from=[addDays(t,-7),startDay()].sort()[1],applied=new Set(stv.applied||[]),n0=applied.size;let n=0;const was=cleared(t),before=sysState().lv;
+ const byDay=new Map();stv.acts.forEach(a=>{if(a.day>=from&&a.day<=t){if(!byDay.has(a.day))byDay.set(a.day,[]);byDay.get(a.day).push(a)}});
+ byDay.forEach((as,d)=>{const add=[];links.forEach(q=>{const k=d+':'+q.id;if(applied.has(k))return;const secs=as.filter(a=>svMatch(a,q.strava.cat)).reduce((s,a)=>s+a.secs,0);
+   if(secs>0&&secs>=(q.strava.min|0)*60){applied.add(k);if(!dayDone(d).includes(q.id))add.push(q.id)}});
+  if(add.length){const cur=days.get(d)||{};if(!sysCfg)saveCfg(baseCfg());saveDay(d,{...cur,done:[...dayDone(d),...add],core:d===t?coreIds():(cur.core||coreIds()),updated:Date.now()});n+=add.length}});
+ if(applied.size!==n0)saveStv({applied:[...applied].sort().slice(-300)});
+ if(n){render();if(!was&&cleared(t))levelUp(before,sysState().lv)}return n}
+function stvKick(){if(!sysLoaded||!db)return;svCode();svApply();if(stv&&stv.refresh&&!stvBusy&&Date.now()-(stv.lastSync||0)>15*60e3)svSync(false)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)stvKick()});
+function svGo(id,sec){const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ try{localStorage.setItem('map-sv-state',st);localStorage.setItem('map-sv-pend',JSON.stringify({id,sec}))}catch(e){}
+ const q=new URLSearchParams({client_id:id,redirect_uri:location.origin+location.pathname,response_type:'code',approval_prompt:'auto',scope:'read,activity:read_all',state:st});
+ setTimeout(()=>{location.href=SV+'/oauth/authorize?'+q},700)}
+async function svCode(){if(svCodeDone)return;const p=new URLSearchParams(location.search);if(!p.has('state')||!(p.has('code')||p.has('error')))return;svCodeDone=true;
+ history.replaceState(null,'',location.pathname+location.hash);
+ let want='',pend={};try{want=localStorage.getItem('map-sv-state')||'';pend=JSON.parse(localStorage.getItem('map-sv-pend')||'{}')||{};localStorage.removeItem('map-sv-state');localStorage.removeItem('map-sv-pend')}catch(e){}
+ if(p.get('error')){flash('Strava wasn\'t connected');return}
+ if(!want||p.get('state')!==want){flash('That Strava sign-in didn\'t match. Tap Connect Strava again.');return}
+ if(!/activity:read/.test(p.get('scope')||'')){flash('MAP needs to see your activities. Connect again and leave that box ticked.');return}
+ const id=String(pend.id||stv&&stv.clientId||''),sec=String(pend.sec||stv&&stv.secret||'');
+ try{const j=await svPost({client_id:id,client_secret:sec,code:p.get('code'),grant_type:'authorization_code'});const ath=j.athlete||{};
+  saveStv({clientId:id,secret:sec,access:j.access_token,refresh:j.refresh_token,expires:j.expires_at,athlete:[ath.firstname,ath.lastname].filter(Boolean).join(' '),since:Date.now(),lastSync:0,acts:[]});
+  ui.svSetup=false;flash('Strava connected');svSync(false)}catch(e){flash('Strava connect failed: '+(e.message||e))}}
+async function svOff(){if(!confirm('Disconnect Strava? Quests it already ticked stay ticked.'))return;
+ try{if(stv.access&&navigator.onLine)await fetch(SV+'/oauth/deauthorize',{method:'POST',headers:{Authorization:'Bearer '+stv.access}})}catch(e){}
+ saveStv({access:null,refresh:null,expires:0,acts:[],athlete:'',lastSync:0});render();flash('Strava disconnected')}
+const svAgo=ms=>{const m=Math.round((Date.now()-ms)/60e3);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const svDur=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'};
+function svQ(x){const l=x.strava;if(!ui.qedit)return l&&SV_CAT[l.cat]?`<span class="svb" title="Ticks itself from Strava: ${esc(SV_CAT[l.cat][0])}${l.min?', '+l.min+'+ min':''}">Strava</span>`:'';
+ return `<span class="svrow"><select class="svsel" data-svq="${esc(x.id)}" aria-label="Strava activity that ticks ${esc(x.name)}"><option value="">Strava: off</option>${Object.entries(SV_CAT).map(([k,[n]])=>`<option value="${k}" ${l&&l.cat===k?'selected':''}>Strava: ${n}</option>`).join('')}</select>${l&&SV_CAT[l.cat]?`<select class="svsel" data-svmin="${esc(x.id)}" aria-label="Minimum minutes">${SV_MIN.map(m=>`<option value="${m}" ${(l.min|0)===m?'selected':''}>${m?m+'+ min':'Any length'}</option>`).join('')}</select>`:''}</span>`}
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-svq],select[data-svmin]');if(!s)return;
+ const id=s.dataset.svq||s.dataset.svmin,x=qs().find(y=>y.id===id);if(!x)return;
+ const cur=x.strava||{};const nl=s.dataset.svq?(s.value?{cat:s.value,min:cur.min|0}:null):{...cur,min:+s.value||0};
+ editQ(id,{strava:nl});if(nl&&stv&&stv.applied){saveStv({applied:stv.applied.filter(k=>!k.endsWith(':'+id))})}setTimeout(svApply,50);
+ if(nl&&!(stv&&stv.refresh))flash('Linked. Connect Strava on the Home page to start syncing.')});
+function svCard(){if(OFF)return '';const on=stv&&stv.refresh;
+ if(on){const acts=(stv.acts||[]).slice(0,5);const linked=activeQ().filter(x=>x.strava&&SV_CAT[x.strava.cat]);
+  return `<div class="banner sv"><span><b>Strava</b> · connected${stv.athlete?' as '+esc(stv.athlete):''}<br><small>${stvBusy?'Syncing…':stvErr?esc(stvErr):stv.lastSync?'Synced '+svAgo(stv.lastSync):'Not synced yet'}</small>
+   ${linked.length?`<small>Ticks: ${linked.map(x=>esc(x.name)+' ('+esc(SV_CAT[x.strava.cat][0].toLowerCase())+(x.strava.min?', '+x.strava.min+'+ min':'')+')').join(', ')}</small>`:`<small>No quests linked yet. Tap <b>Edit</b> on the Daily Quest and pick a Strava activity for a quest, like Gym → Strength / calisthenics.</small>`}
+   ${acts.length?`<ul class="svacts">${acts.map(a=>`<li><b>${esc(a.name||svNice(a.type))}</b><small>${esc(nice(a.day))} · ${esc(svNice(a.type))} · ${svDur(a.secs)}${a.dist>=100?' · '+(a.dist/1000).toFixed(1)+' km':''}</small></li>`).join('')}</ul>`:''}</span>
+   <span class="bakbtns"><button class="btn" id="svsync" ${stvBusy?'disabled':''}>Sync now</button><button class="ghost" id="svoff">Disconnect</button></span></div>`}
+ if(!ui.svSetup)return `<div class="banner sv"><span><b>Strava</b><br>Connect Strava and your workouts tick off quests by themselves, like Gym or Stretch.</span><span class="bakbtns"><button class="btn" id="svgo">Connect Strava</button></span></div>`;
+ return `<div class="banner sv svset"><span><b>Connect Strava</b> <small>(one time, about 3 minutes, easiest on your computer)</small>
+  <ol><li>Open <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> and sign in.</li>
+  <li>Make an app. Name: <b>MAP</b>. Category: <b>Training</b>. Website: <b>${esc(location.origin+location.pathname)}</b>. Authorization Callback Domain: <b>${esc(location.hostname)}</b>. Add any picture as the icon.</li>
+  <li>Copy the <b>Client ID</b> and <b>Client Secret</b> from that page into here, then tap Connect.</li></ol>
+  <form class="svform" data-svform="1"><input name="cid" inputmode="numeric" placeholder="Client ID" aria-label="Strava Client ID" autocomplete="off" value="${esc(stv&&stv.clientId||'')}"><input name="sec" placeholder="Client Secret" aria-label="Strava Client Secret" autocomplete="off" spellcheck="false" value="${esc(stv&&stv.secret||'')}"><button class="btn">Connect</button><button type="button" class="ghost" id="svcancel">Cancel</button></form>
+  <small>These stay in your private MAP account, never in the public app code.</small></span></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('#svgo,#svsync,#svoff,#svcancel');if(!t)return;
+ if(t.id==='svgo'){ui.svSetup=true;render();return}if(t.id==='svcancel'){ui.svSetup=false;render();return}
+ if(t.id==='svsync'){svSync(true);return}if(t.id==='svoff')svOff()});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-svform]');if(!f)return;e.preventDefault();
+ const id=f.cid.value.trim(),sec=f.sec.value.trim();if(!/^\d+$/.test(id)){flash('The Client ID is a number, like 123456');return}if(!/^[0-9a-f]{20,}$/i.test(sec)){flash('That Client Secret looks off. Copy it again from Strava (tap "Show").');return}
+ if(!db){flash('Still loading, try again in a second');return}saveStv({clientId:id,secret:sec});flash('Opening Strava…');svGo(id,sec)});
 const baseCfg=()=>sysCfg?{...sysCfg,quests:qs().map(x=>({...x}))}:{quests:DEF_Q.map(x=>({...x})),start:today()};
 function toggleQ(id){if(!sysLoaded){flash('Still syncing, try again in a second');return}
  const t=today(),was=cleared(t),cur=dayDone(t);const done=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];
@@ -598,7 +686,7 @@ function vHome(){const t=today(),wk=addDays(t,7);const open=[...items.values()].
  const tiles=sp.map(s=>{const n=tops().filter(x=>inSpace(x,s.id)&&isOpen(x)).length;return `<button class="tile" data-space="${s.id}"><div class="art" ${art(s.img,s.c)}>${s.img?'':initials(s.name)}</div><span>${esc(s.name)}</span><em>${n} open</em></button>`}).join('')+`<button class="tile new" id="newspace"><div class="art">+</div><span>New zone</span></button>`;
  const act=activeQ(),core=act.filter(x=>x.core),bonus=act.filter(x=>!x.core),dn=dayDone(t);
  const cdone=core.filter(x=>dn.includes(x.id)).length,pct=core.length?Math.round(cdone/core.length*100):0;
- const qrow=x=>{const on=dn.includes(x.id);return `<li class="q ${on?'on':''}"><button class="qbtn" data-q="${esc(x.id)}" aria-pressed="${on}"><span class="qchk" aria-hidden="true"></span><span class="qn">${esc(x.name)}</span><span class="qr">+${x.xp|0} XP · ${esc(x.stat)}</span></button>${ui.qedit?`<button class="ghost sm" data-qcore="${esc(x.id)}">${x.core?'Make bonus':'Make core'}</button><button class="ghost sm danger" data-qdel="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button>`:''}</li>`};
+ const qrow=x=>{const on=dn.includes(x.id);return `<li class="q ${on?'on':''}"><button class="qbtn" data-q="${esc(x.id)}" aria-pressed="${on}"><span class="qchk" aria-hidden="true"></span><span class="qn">${esc(x.name)}</span><span class="qr">+${x.xp|0} XP · ${esc(x.stat)}</span></button>${svQ(x)}${ui.qedit?`<button class="ghost sm" data-qcore="${esc(x.id)}">${x.core?'Make bonus':'Make core'}</button><button class="ghost sm danger" data-qdel="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button>`:''}</li>`};
  let msg;
  if(S.okT)msg=`<b class="ok">Daily Quest complete.</b> Level ${S.base} → ${S.lv}. Rewards: +50 XP, +1 WIL.${S.miss?` You recovered from ${S.miss} missed day${S.miss>1?'s':''}.`:''}`;
  else if(S.miss)msg=`<b class="bad">Penalty applied.</b> ${S.miss>1?S.miss+' Daily Quests were':'Yesterday\'s Daily Quest was'} not completed. Level ${S.missFrom} → ${S.base}. Clear today's quest to climb back.`;
@@ -607,7 +695,7 @@ function vHome(){const t=today(),wk=addDays(t,7);const open=[...items.values()].
  const sugg=SUGG.filter(x=>!act.some(y=>y.id===x.id));
  const edit=ui.qedit?`<h4>Add a quest</h4><form class="add qadd" data-qadd="1"><input name="qn" placeholder="New quest, like 'Walk 5,000 steps'" aria-label="New quest" autocomplete="off"><select name="qs" aria-label="Stat it trains">${STATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="btn">Add</button></form>${sugg.length?`<p class="hint" style="margin-top:10px">Suggested quests (tap to add as bonus, then "Make core" if you want it required):</p><div class="chips">${sugg.map(x=>`<button class="chip" data-qsug="${x.id}">+ ${esc(x.name)}</button>`).join('')}</div>`:''}`:'';
  const STC={STR:'#e0412f',AGI:'#e3b448',VIT:'#9cc98a',INT:'#7fb0d0',WIS:'#c3a6e0',SPI:'#eba3a3',WIL:'#d19e2c'};
- const qrow2=x=>{const on=dn.includes(x.id);return `<li class="q ${on?'on':''}"><button class="qbtn" data-q="${esc(x.id)}" aria-pressed="${on}"><span class="qchk" aria-hidden="true"></span><span class="qn">${esc(x.name)}</span><span class="qr">+${x.xp|0} XP <i style="--c:${STC[x.stat]||'#d19e2c'}">${esc(x.stat)}</i></span></button>${ui.qedit?`<button class="ghost sm" data-qcore="${esc(x.id)}">${x.core?'Make bonus':'Make core'}</button><button class="ghost sm danger" data-qdel="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button>`:''}</li>`};
+ const qrow2=x=>{const on=dn.includes(x.id);return `<li class="q ${on?'on':''}"><button class="qbtn" data-q="${esc(x.id)}" aria-pressed="${on}"><span class="qchk" aria-hidden="true"></span><span class="qn">${esc(x.name)}</span><span class="qr">+${x.xp|0} XP <i style="--c:${STC[x.stat]||'#d19e2c'}">${esc(x.stat)}</i></span></button>${svQ(x)}${ui.qedit?`<button class="ghost sm" data-qcore="${esc(x.id)}">${x.core?'Make bonus':'Make core'}</button><button class="ghost sm danger" data-qdel="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button>`:''}</li>`};
  const top=Math.max(20,...STATS.map(([k])=>S.stats[k]));
  return `<div class="pad"><div class="wrap">
  ${dk.ask?`<div class="banner"><span>Turn on reminders, the tray icon and Alt+Shift+N quick add.</span><button class="btn" id="perm">Turn on</button></div>`:''}
@@ -642,7 +730,7 @@ function vHome(){const t=today(),wk=addDays(t,7);const open=[...items.values()].
  ${stuck.length?`<h3>Attempted but thwarted</h3>${list(stuck,1)}`:''}</div>
  <div class="zone"><h3>Zones</h3><div class="tiles">${tiles}</div></div>
  <div class="zone mapzone"><h3>Mind map</h3>${mapInner()}</div>
- ${OFF?`<div class="banner" style="margin-top:36px"><span>You're on the offline copy. Changes save on this computer. When you're back online, save them and bring them into MAP.</span><button class="btn" id="exp">Save changes for MAP</button></div>`:`<div class="banner bak" style="margin-top:36px"><span><b>Backup</b><br>Save a copy of everything in MAP to your phone, computer or Google Drive. Restore puts back anything missing, and brings in offline-copy changes too.</span><span class="bakbtns"><button class="btn" id="bak">Download backup</button><button class="ghost" id="imp">Restore from file</button></span></div>`}</div></div>`}
+ ${OFF?`<div class="banner" style="margin-top:36px"><span>You're on the offline copy. Changes save on this computer. When you're back online, save them and bring them into MAP.</span><button class="btn" id="exp">Save changes for MAP</button></div>`:`${svCard()}<div class="banner bak" style="margin-top:36px"><span><b>Backup</b><br>Save a copy of everything in MAP to your phone, computer or Google Drive. Restore puts back anything missing, and brings in offline-copy changes too.</span><span class="bakbtns"><button class="btn" id="bak">Download backup</button><button class="ghost" id="imp">Restore from file</button></span></div>`}</div></div>`}
 
 /* SPACE */
 function vSpace(sid){const s=spaces().find(x=>x.id===sid);if(!s)return `<div class="pad"><p class="empty">That space is gone. <a href="#home" style="color:#fff">Back home</a></p></div>`;
@@ -1040,8 +1128,8 @@ const timer=setTimeout(()=>{if(!loaded.i)$('sync').textContent='Still connecting
 (async()=>{db=OFF?offlineDb():await window.MAPUSE('db');if(OFF)$('sync').textContent='Offline copy';
  if(!db){db=false;loaded.i=true;$('sync').textContent='Offline';$('main').innerHTML='<div class="pad"><p class="note">Your saved stuff can\'t be reached from here. Open this page in Claude while signed in.</p></div>';return}
  db.collection('items').onSnapshot(s=>{items.clear();s.docs.forEach(d=>items.set(d.id,{id:d.id,...d.data()}));if(!s.metadata.fromCache){loaded.i=true;clearTimeout(timer);$('sync').textContent=OFF?'Offline copy':'Saved'}else if(!loaded.i&&s.size){loaded.i=true}render()},e=>{$('sync').textContent='Can\'t sync right now';loaded.i=true;render()});
- db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='config');{const jd=s.docs.find(x=>x.id==='journal');jsUpd=jd&&jd.data().updated||0;const tb=jd&&jd.data().tabs;if(Array.isArray(tb)&&tb.length)JS=tb.filter(x=>x&&x.id&&x.name);}sysCfg=d?{...d.data()}:null;if(!s.metadata.fromCache)sl.a=1;sysLoaded=!!(sl.a&&sl.b);render()},()=>{});
- db.collection('days').onSnapshot(s=>{days.clear();s.docs.forEach(d=>days.set(d.id,{...d.data()}));if(!s.metadata.fromCache)sl.b=1;sysLoaded=!!(sl.a&&sl.b);render()},()=>{});
+ db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='config');{const jd=s.docs.find(x=>x.id==='journal');jsUpd=jd&&jd.data().updated||0;const tb=jd&&jd.data().tabs;if(Array.isArray(tb)&&tb.length)JS=tb.filter(x=>x&&x.id&&x.name);}sysCfg=d?{...d.data()}:null;{const sd=s.docs.find(x=>x.id==='strava');stv=sd?{...sd.data()}:null}if(!s.metadata.fromCache)sl.a=1;sysLoaded=!!(sl.a&&sl.b);render();stvKick()},()=>{});
+ db.collection('days').onSnapshot(s=>{days.clear();s.docs.forEach(d=>days.set(d.id,{...d.data()}));if(!s.metadata.fromCache)sl.b=1;sysLoaded=!!(sl.a&&sl.b);render();stvKick()},()=>{});
  db.collection('releases').onSnapshot(s=>{rels.clear();s.docs.forEach(d=>rels.set(d.id,{id:d.id,...d.data(),...(relPend[d.id]||{})}));if(view==='sonny')render()},()=>{});
  db.collection('plans').onSnapshot(s=>{plans.clear();s.docs.forEach(d=>plans.set(d.id,{...d.data()}));if(!s.metadata.fromCache)plansLoaded=true;if(view==='today'||view==='log')render()},()=>{plansLoaded=true});
  db.collection('spaces').onSnapshot(s=>{spaceDocs.clear();s.docs.forEach(d=>spaceDocs.set(d.id,d.data()));render()},()=>{});
