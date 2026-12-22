@@ -403,6 +403,14 @@ main .ghost:hover{border-color:#15342e}
 main .hero{background:linear-gradient(180deg,var(--hc,#15342e) 0%,color-mix(in srgb,var(--hc,#15342e) 55%,#15342e) 100%);border-radius:0 0 18px 18px}
 main .pill.today{color:#7a5608;background:#d19e2c33}
 .sys .pill.today{color:#e8c46a}
+.rp{display:inline-grid;place-items:center;width:34px;height:40px;flex:none;background:none;border:0;padding:0;color:var(--dim);opacity:.55}.rp.on{color:#e8c46a;opacity:1}button.rp:hover{opacity:1}
+.reppick,.repx{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}.repx:empty{display:none}.wds{display:flex;gap:4px;flex-wrap:wrap}
+.badd .wd{position:relative;cursor:pointer}.badd .wd input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+.wd span{display:grid;place-items:center;min-width:42px;height:42px;border-radius:99px;border:1px solid #f4eedf33;color:var(--mute);font-size:13px;font-weight:700}.wd input:checked+span{background:#d19e2c;border-color:#d19e2c;color:#0f2620}.wd input:focus-visible+span{outline:2px solid #f4eedf;outline-offset:2px}
+.dom{color:var(--mute);font-size:15px}.rpr .ttl small{display:block}
+#rdlg{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:#000a;overflow:auto;padding:16px;--ink:#f4eedf;--mute:#e3dac5;--dim:#c8bea4;color:var(--ink)}#rdlg.on{display:grid}
+#rdlg form{background:#15342e;border-radius:18px;padding:20px;margin:0;width:min(460px,100%);flex-direction:column;align-items:stretch;gap:12px}#rdlg h3{margin:0}#rdlg .hint{margin:0}#rdlg input[name=l]{flex:none}
+.rdt,.rdb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rdb{justify-content:flex-end}.rdb .danger{margin-right:auto;color:#ff6a5c;border-color:#ff6a5c66}
 </style>
 <style>#jadd{border-style:dashed!important;opacity:.85}.jdel{margin-top:14px;font-size:13px!important}</style>
 <style>.bak .bakbtns{display:flex;gap:8px;flex-wrap:wrap}.bak span:first-child{flex:1 1 260px;line-height:1.45}</style>
@@ -865,12 +873,72 @@ const plans=new Map();let plansLoaded=false;const BK={task:'Task',brk:'Break',ev
 const toMin=t=>{if(!t)return 9999;const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
 const addMin=(t,n)=>{const v=Math.min(23*60+59,toMin(t||'09:00')+n);return pad(Math.floor(v/60))+':'+pad(v%60)};
 const fmtT=t=>{if(!t)return'';let [h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';return (h%12||12)+':'+pad(m||0)+' '+ap};
-const plan=d=>{const x=plans.get(d);return {blocks:(x&&x.blocks)||[],tasks:(x&&x.tasks)||[]}};
-function savePlan(d,pl){pl={blocks:pl.blocks||[],tasks:pl.tasks||[],updated:Date.now()};pl.blocks.sort((a,b)=>toMin(a.start)-toMin(b.start));plans.set(d,pl);const body=JSON.parse(JSON.stringify(pl));if(db)write('plans/'+d,()=>db.doc('plans/'+d).set(body));render()}
+/* repeating events: rules live in sys/repeats, a day only stores them once that day is changed */
+let reps=[],repsUpd=0;const RF={daily:'Every day',weekdays:'Every weekday',weekly:'Every week',biweekly:'Every 2 weeks',monthly:'Every month'};
+const WDS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dayGap=(a,b)=>Math.round((toDate(b)-toDate(a))/864e5);const wkOf=d=>addDays(d,-toDate(d).getDay());
+function repHits(r,d){const x=toDate(d),w=x.getDay();if(r.freq==='daily')return true;if(r.freq==='weekdays')return w>0&&w<6;
+ if(r.freq==='monthly')return x.getDate()===Math.min(r.dom||1,new Date(x.getFullYear(),x.getMonth()+1,0).getDate());
+ if(!(r.days||[]).includes(w))return false;return r.freq!=='biweekly'||dayGap(wkOf(r.anchor||r.since),wkOf(d))%14===0}
+const occurs=(r,d)=>d>=r.since&&(!r.until||d<=r.until)&&repHits(r,d);
+function nextOcc(r,from){let d=from>r.since?from:r.since;for(let i=0;i<64;i++,d=addDays(d,1))if(occurs(r,d))return d;return null}
+/* every 2 weeks counts from the first day it lands on */
+function withAnchor(r){const f=nextOcc({...r,freq:r.freq==='biweekly'?'weekly':r.freq,until:null},r.since);return {...r,anchor:f||r.since}}
+const activeReps=()=>reps.filter(r=>!r.until||r.until>=today());
+const nth=n=>n+(n>3&&n<21?'th':['th','st','nd','rd'][n%10]||'th');
+const repText=r=>r.freq==='monthly'?'Every month on the '+nth(r.dom||1):r.freq==='weekly'||r.freq==='biweekly'?RF[r.freq]+' on '+((r.days||[]).length===1?WDL[r.days[0]]:(r.days||[]).map(x=>WDS[x]).join(', ')):RF[r.freq]||'';
+const plan=d=>{const x=plans.get(d);const blocks=(x&&x.blocks)||[],skip=(x&&x.skip)||[];const have=new Set([...skip,...blocks.map(b=>b.rid)]);
+ const add=reps.filter(r=>!have.has(r.id)&&occurs(r,d)).map(r=>({id:r.id+'-'+d,rid:r.id,start:r.start,end:r.end||'',label:r.label,kind:r.kind,done:false}));
+ return {blocks:add.length?[...blocks,...add].sort((a,b)=>toMin(a.start)-toMin(b.start)):blocks,tasks:(x&&x.tasks)||[],skip}};
+function saveReps(l){reps=l;repsUpd=Date.now();const body=JSON.parse(JSON.stringify({rules:l,updated:repsUpd}));if(db)write('sys/repeats',()=>db.doc('sys/repeats').set(body));render()}
+const repsReady=()=>{if(plansLoaded&&sl.a)return true;flash('Still syncing, try again in a second');return false};
+/* change (f) or stop (null) a repeating event from today on; days before today keep what they had */
+function setRep(id,f){const t=today(),old=reps.find(r=>r.id===id);if(!old)return;const was=reps,back=[];const started=old.since<t;const list=reps.filter(r=>r.id!==id);let nr=null;
+ if(started)list.push({...old,until:addDays(t,-1)});
+ if(f){nr={...old,...f,id:started?uid():id,since:started?t:old.since};if(nr.freq!==old.freq||String(nr.days)!==String(old.days))nr=withAnchor(nr);list.push(nr)}
+ reps=list;[...plans].forEach(([d,x])=>{if(d<t||!((x.blocks||[]).some(b=>b.rid===id)||(x.skip||[]).includes(id)))return;back.push([d,JSON.parse(JSON.stringify(x))]);const p=JSON.parse(JSON.stringify(x));
+  p.blocks=(p.blocks||[]).flatMap(b=>{if(b.rid!==id)return [b];if(!nr||!occurs(nr,d)){if(!b.done)return [];delete b.rid;return [b]}
+   b.rid=nr.id;if(b.start===old.start&&(b.end||'')===(old.end||'')){b.start=nr.start;b.end=nr.end}if(b.label===old.label)b.label=nr.label;if(b.kind===old.kind)b.kind=nr.kind;return [b]});
+  p.skip=(p.skip||[]).flatMap(k=>k!==id?[k]:nr?[nr.id]:[]);savePlan(d,p)});
+ saveReps(list);return ()=>{reps=was;back.forEach(([d,x])=>savePlan(d,x));saveReps(was)}}
+function savePlan(d,pl){pl={blocks:pl.blocks||[],tasks:pl.tasks||[],...((pl.skip||[]).length?{skip:pl.skip}:{}),updated:Date.now()};pl.blocks.sort((a,b)=>toMin(a.start)-toMin(b.start));plans.set(d,pl);const body=JSON.parse(JSON.stringify(pl));if(db)write('plans/'+d,()=>db.doc('plans/'+d).set(body));render()}
 function ripple(B,nb){const L=B.filter(b=>b!==nb&&b.start&&toMin(b.start)>=toMin(nb.start)).sort((a,b)=>toMin(a.start)-toMin(b.start));let prev=toMin(nb.end||nb.start),n=0;for(const b of L){const s0=toMin(b.start);if(s0<prev){const sh=prev-s0;b.start=addMin(b.start,sh);if(b.end)b.end=addMin(b.end,sh);n++}prev=Math.max(prev,toMin(b.end||b.start))}return n}
 const rippleMsg=n=>n?' Moved '+n+' later block'+(n>1?'s':'')+' back to make room.':'';
-function planEdit(d,fn){if(!plansLoaded){flash('Still syncing, try again in a second');return}const pl=JSON.parse(JSON.stringify(plan(d)));fn(pl);savePlan(d,pl)}
-function blkRows(d,isToday,B){const nm=new Date().getHours()*60+new Date().getMinutes();return B.map((b,i)=>{const cur=isToday&&toMin(b.start)<=nm&&nm<toMin(b.end||b.start);const k=BK[b.kind]?b.kind:'task';return `<li class="blk k-${k} ${b.done?'done':''} ${cur?'now':''}" data-bi="${i}"><button class="chkwrap" data-bdone="${i}" data-pd="${d}" aria-label="${b.done?'Mark not done':'Mark done'}: ${esc(b.label)}"><span class="chk ${b.done?'on':''}"></span></button><input type="time" class="sn-in bt" data-bs="${i}" data-pd="${d}" value="${esc(b.start||'')}" aria-label="Start time"><span class="dash">–</span><input type="time" class="sn-in bt" data-be="${i}" data-pd="${d}" value="${esc(b.end||'')}" aria-label="End time"><input class="sn-in bl" data-bl="${i}" data-pd="${d}" value="${esc(b.label)}" aria-label="What" autocomplete="off">${cur?'<span class="nowtag">Now</span>':''}<button class="kind" data-bk="${i}" data-pd="${d}" title="Switch between task, break and event">${BK[k]}</button><button class="x" data-bdel="${i}" data-pd="${d}" aria-label="Remove ${esc(b.label)}">×</button></li>`}).join('');}
+function planEdit(d,fn){if(!plansLoaded){flash('Still syncing, try again in a second');return}const pl=JSON.parse(JSON.stringify(plan(d)));const had=pl.blocks.map(b=>b.rid).filter(Boolean);fn(pl);const has=new Set(pl.blocks.map(b=>b.rid));pl.skip=[...new Set([...pl.skip,...had])].filter(k=>!has.has(k));savePlan(d,pl)}
+const RIC='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20.5 6 17 9.5M3.5 11V9a3 3 0 0 1 3-3h14M7 21.5 3.5 18 7 14.5M20.5 13v2a3 3 0 0 1-3 3h-14"/></svg>';
+function repBtn(b,i,d){const r=b.rid&&reps.find(x=>x.id===b.rid);if(d<today())return b.rid?`<span class="rp on" title="Repeating event">${RIC}</span>`:'';const tx=r?repText(r):'Make it repeat';return `<button class="rp ${r?'on':''}" data-brep="${i}" data-pd="${d}" title="${esc(tx)}" aria-label="${esc(tx)}: ${esc(b.label)}">${RIC}</button>`}
+/* repeat picker, shared by the add form and the edit box */
+const repDef=d=>({freq:'',days:[toDate(d).getDay()],dom:toDate(d).getDate()});
+const repExtra=s=>s.freq==='weekly'||s.freq==='biweekly'?`<span class="wds" role="group" aria-label="Days">${WDS.map((n,i)=>`<label class="wd"><input type="checkbox" name="rd" value="${i}" ${s.days.includes(i)?'checked':''} aria-label="${WDL[i]}"><span>${n}</span></label>`).join('')}</span>`:s.freq==='monthly'?`<label class="dom">on the <select name="rm" aria-label="Day of the month">${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${s.dom===i+1?'selected':''}>${nth(i+1)}</option>`).join('')}</select></label>`:'';
+const repPick=(s,key,none)=>`<span class="reppick" data-reppick="${key}"><select name="rf" aria-label="Repeat">${none?`<option value="">Doesn't repeat</option>`:''}${Object.entries(RF).map(([k,n])=>`<option value="${k}" ${s.freq===k?'selected':''}>${n}</option>`).join('')}</select><span class="repx">${repExtra(s)}</span></span>`;
+const repSt={};const repState=(key,d)=>repSt[key]||(repSt[key]=repDef(d));
+document.addEventListener('change',e=>{const w=e.target.closest&&e.target.closest('[data-reppick]');if(!w)return;const s=repSt[w.dataset.reppick],t=e.target;if(!s)return;
+ if(t.name==='rf'){s.freq=t.value;w.querySelector('.repx').innerHTML=repExtra(s)}else if(t.name==='rm')s.dom=+t.value;else if(t.name==='rd')s.days=[...w.querySelectorAll('[name=rd]:checked')].map(x=>+x.value)});
+const repOk=s=>{if((s.freq==='weekly'||s.freq==='biweekly')&&!s.days.length){flash('Pick at least one day');return false}return true};
+const repFields=s=>({freq:s.freq,days:[...s.days],dom:s.dom});
+/* edit box: turn a block into a repeating one, or change/stop one from today on */
+let rdOpen=null;
+function openRep(o){rdOpen=o;const r=o.rid&&reps.find(x=>x.id===o.rid),b=r||plan(o.d).blocks[o.i];if(!b){rdOpen=null;return}o.src=b;repSt.box=r?{freq:r.freq,days:[...(r.days||[])],dom:r.dom||1}:{...repDef(o.d),freq:'weekly'};
+ let el=$('rdlg');if(!el){el=document.createElement('div');el.id='rdlg';document.body.appendChild(el)}
+ el.innerHTML=`<form class="badd" role="dialog" aria-modal="true" aria-label="Repeating event"><h3>${r?'Repeating event':'Make it repeat'}</h3><input name="l" value="${esc(b.label)}" aria-label="What" autocomplete="off" maxlength="120"><span class="rdt"><input type="time" name="s" value="${esc(b.start||'')}" aria-label="Start" required><span class="dash">–</span><input type="time" name="e" value="${esc(b.end||'')}" aria-label="End"><select name="k" aria-label="Type">${BKN.map(k=>`<option value="${k}" ${b.kind===k?'selected':''}>${BK[k]}</option>`).join('')}</select></span>${repPick(repSt.box,'box',false)}
+ <p class="hint">${r?'Changes count from today on. To change just one day, edit it right in the schedule.':'It will show up on your schedule by itself.'}</p><span class="rdb">${r?'<button type="button" class="ghost danger" data-rdstop="1">Stop repeating</button>':''}<button type="button" class="ghost" data-rdx="1">Cancel</button><button class="btn">Save</button></span></form>`;
+ el.classList.add('on');el.querySelector('[name=rf]').focus()}
+function closeRep(){rdOpen=null;const el=$('rdlg');el&&el.classList.remove('on')}
+function stopRep(id){const r=reps.find(x=>x.id===id);if(!r||!repsReady())return;const undo=setRep(id,null);flash('"'+r.label+'" won\'t repeat anymore',undo)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rdOpen)closeRep()});
+document.addEventListener('click',e=>{if(e.target.id==='rdlg'){closeRep();return}const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.brep!=null){const b=plan(d.pd).blocks[+d.brep];if(b&&repsReady())openRep({d:d.pd,i:+d.brep,bid:b.id,rid:reps.some(x=>x.id===b.rid)?b.rid:null});return}
+ if(d.repedit){if(repsReady())openRep({rid:d.repedit,d:today()});return}
+ if(d.repstop){stopRep(d.repstop);return}
+ if(d.rdx)closeRep();else if(d.rdstop&&rdOpen){const id=rdOpen.rid;closeRep();stopRep(id)}});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.closest('#rdlg'))return;e.preventDefault();if(!rdOpen||!repsReady())return;const o=rdOpen,s=repSt.box,l=f.l.value.trim();if(!l){f.l.focus();return}if(!repOk(s))return;
+ const v={label:l.slice(0,120),start:f.s.value||'09:00',end:f.e.value||'',kind:f.k.value,...repFields(s)};closeRep();
+ if(o.rid){const undo=setRep(o.rid,v);undo&&flash('Saved. '+repText(v),undo);return}
+ const r=withAnchor({id:uid(),...v,since:o.d}),was=reps,hit=occurs(r,o.d);
+ planEdit(o.d,p=>{const b=p.blocks.find(x=>x.id===o.bid);if(b){Object.assign(b,{label:v.label,start:v.start,end:v.end,kind:v.kind});if(hit)b.rid=r.id;else delete b.rid}});
+ saveReps([...reps,r]);flash('"'+v.label+'" repeats '+repText(r).toLowerCase().replace(/\b(sun|mon|tue|wed|thu|fri|sat)/g,x=>x[0].toUpperCase()+x.slice(1)),()=>{const sv=o.src;reps=was;planEdit(o.d,p=>{const i=p.blocks.findIndex(x=>x.id===o.bid);if(i>=0){p.blocks[i]={...sv,done:p.blocks[i].done}}});saveReps(was)})});
+function repList(){const L=activeReps();if(!L.length)return '';const t=today();return `<h2 class="tmh">Repeating <small class="hdate">shows up on your schedule by itself</small></h2><section class="sys"><ul class="list">${L.map(r=>({r,n:nextOcc(r,t)})).sort((a,b)=>(a.n||'9')<(b.n||'9')?-1:(a.n||'9')>(b.n||'9')?1:toMin(a.r.start)-toMin(b.r.start)).map(({r,n})=>`<li class="trk rpr"><span class="rp on">${RIC}</span><button class="ttl" data-repedit="${r.id}">${esc(r.label)}<small>${esc(repText(r))} · ${esc(fmtT(r.start))}${n?' · next: '+esc(nice(n)):''}</small></button><button class="ghost sm" data-repedit="${r.id}" aria-label="Edit ${esc(r.label)}">Edit</button><button class="x" data-repstop="${r.id}" title="Stop repeating" aria-label="Stop repeating ${esc(r.label)}">×</button></li>`).join('')}</ul></section>`}
+function blkRows(d,isToday,B){const nm=new Date().getHours()*60+new Date().getMinutes();return B.map((b,i)=>{const cur=isToday&&toMin(b.start)<=nm&&nm<toMin(b.end||b.start);const k=BK[b.kind]?b.kind:'task';return `<li class="blk k-${k} ${b.done?'done':''} ${cur?'now':''}" data-bi="${i}"><button class="chkwrap" data-bdone="${i}" data-pd="${d}" aria-label="${b.done?'Mark not done':'Mark done'}: ${esc(b.label)}"><span class="chk ${b.done?'on':''}"></span></button><input type="time" class="sn-in bt" data-bs="${i}" data-pd="${d}" value="${esc(b.start||'')}" aria-label="Start time"><span class="dash">–</span><input type="time" class="sn-in bt" data-be="${i}" data-pd="${d}" value="${esc(b.end||'')}" aria-label="End time"><input class="sn-in bl" data-bl="${i}" data-pd="${d}" value="${esc(b.label)}" aria-label="What" autocomplete="off">${cur?'<span class="nowtag">Now</span>':''}${repBtn(b,i,d)}<button class="kind" data-bk="${i}" data-pd="${d}" title="Switch between task, break and event">${BK[k]}</button><button class="x" data-bdel="${i}" data-pd="${d}" aria-label="Remove ${esc(b.label)}">×</button></li>`}).join('');}
 function dayPanel(d,isToday){const pl=plan(d);const nm=new Date().getHours()*60+new Date().getMinutes();const B=pl.blocks;const bd=B.filter(b=>b.done).length;
  const rows=blkRows(d,isToday,B);
  const ns=B.length?(B[B.length-1].end||addMin(B[B.length-1].start,30)):(isToday?pad(Math.min(23,new Date().getHours()+1))+':00':'09:00');
@@ -879,7 +947,7 @@ function dayPanel(d,isToday){const pl=plan(d);const nm=new Date().getHours()*60+
  return `<div class="daygrid">
  <section class="sys dropz" data-dropd="${d}"><div class="sys-h">Schedule <small>${B.length?`<b>${bd}/${B.length}</b> done`:'tap a time to change it'}</small></div>
   ${B.length?`<ul class="blks">${rows}</ul>`:`<p class="empty droph">No schedule yet. Drag a to-do here or add a block below.</p>`}
-  <form class="badd" data-badd="${d}"><input type="time" name="s" value="${ns}" aria-label="Start"><span class="dash">–</span><input type="time" name="e" value="${addMin(ns,60)}" aria-label="End"><input name="l" class="sn-in" placeholder="What are you doing?" aria-label="What" autocomplete="off"><select name="k" aria-label="Type">${BKN.map(k=>`<option value="${k}">${BK[k]}</option>`).join('')}</select><button class="btn">Add</button></form>
+  <form class="badd" data-badd="${d}"><input type="time" name="s" value="${ns}" aria-label="Start"><span class="dash">–</span><input type="time" name="e" value="${addMin(ns,60)}" aria-label="End"><input name="l" class="sn-in" placeholder="What are you doing?" aria-label="What" autocomplete="off"><select name="k" aria-label="Type">${BKN.map(k=>`<option value="${k}">${BK[k]}</option>`).join('')}</select>${repPick(repState(d,d),d,true)}<button class="btn">Add</button></form>
   ${isToday?'':`<div class="qfoot" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="ghost sm" data-pcopy="${d}">Copy today's schedule</button>${B.length?`<button class="ghost sm danger" data-pclear="${d}">Clear schedule</button>`:''}</div>`}
  </section>
  <section class="sys"><div class="sys-h">${isToday?'To do today':'To do tomorrow'} <small>${td.filter(x=>!x.done).length} left</small></div>
@@ -889,25 +957,30 @@ function dayPanel(d,isToday){const pl=plan(d);const nm=new Date().getHours()*60+
  </section></div>`}
 function vToday(){const t=today(),tm=addDays(t,1);const L=d=>toDate(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
  return `<div class="pad"><div class="wrap"><h2>Today <small class="hdate">${L(t)}</small></h2>${dayPanel(t,true)}
- <h2 class="tmh">Plan tomorrow <small class="hdate">${L(tm)}</small></h2>${dayPanel(tm,false)}</div></div>`}
+ <h2 class="tmh">Plan tomorrow <small class="hdate">${L(tm)}</small></h2>${dayPanel(tm,false)}${repList()}</div></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||(view!=='today'&&view!=='log'))return;const d=t.dataset,pd=d.pd;
  if(d.bdone!=null){planEdit(pd,p=>{const b=p.blocks[+d.bdone];if(b)b.done=!b.done});return}
  if(d.bk!=null){planEdit(pd,p=>{const b=p.blocks[+d.bk];if(b){const k=BK[b.kind]?b.kind:'task';b.kind=BKN[(BKN.indexOf(k)+1)%BKN.length]}});return}
- if(d.bdel!=null){const old=plan(pd).blocks[+d.bdel];planEdit(pd,p=>p.blocks.splice(+d.bdel,1));old&&flash('Removed "'+old.label+'"',()=>planEdit(pd,p=>p.blocks.push(old)));return}
+ if(d.bdel!=null){const old=plan(pd).blocks[+d.bdel];planEdit(pd,p=>p.blocks.splice(+d.bdel,1));old&&flash('Removed "'+old.label+'"'+(reps.some(r=>r.id===old.rid)?' for this day only':''),()=>planEdit(pd,p=>p.blocks.push(old)));return}
  if(d.ptd!=null){planEdit(pd,p=>{const x=p.tasks[+d.ptd];if(x)x.done=!x.done});return}
  if(d.ptdel!=null){planEdit(pd,p=>p.tasks.splice(+d.ptdel,1));return}
- if(d.pcopy){const src=plan(today()).blocks;if(!src.length){flash('Today has no schedule to copy');return}planEdit(d.pcopy,p=>{p.blocks=[...p.blocks,...src.map(b=>({...b,id:uid(),done:false}))]});flash('Copied today\'s schedule');return}
+ if(d.pcopy){const src=plan(today()).blocks;if(!src.length){flash('Today has no schedule to copy');return}planEdit(d.pcopy,p=>{const on=new Set(reps.filter(r=>occurs(r,d.pcopy)).map(r=>r.id));p.blocks=[...p.blocks,...src.filter(b=>!on.has(b.rid)).map(({rid,...b})=>({...b,id:uid(),done:false}))]});flash('Copied today\'s schedule');return}
  if(d.pclear){const old=plan(d.pclear).blocks;planEdit(d.pclear,p=>p.blocks=[]);flash('Cleared',()=>planEdit(d.pclear,p=>p.blocks=old));return}});
 document.addEventListener('change',e=>{const t=e.target;if((view!=='today'&&view!=='log')||!t.dataset.pd)return;const pd=t.dataset.pd;
  if(t.dataset.bs!=null)planEdit(pd,p=>{const b=p.blocks[+t.dataset.bs];if(b){const len=b.end?toMin(b.end)-toMin(b.start):0;b.start=t.value;if(b.end&&len>0&&toMin(b.end)<=toMin(t.value))b.end=addMin(t.value,len)}});
  if(t.dataset.be!=null)planEdit(pd,p=>{const b=p.blocks[+t.dataset.be];if(b)b.end=t.value});
  if(t.dataset.bl!=null){const v=t.value.trim();planEdit(pd,p=>{const b=p.blocks[+t.dataset.bl];if(b&&v)b.label=v.slice(0,120)})}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-badd],form[data-padd]');if(!f)return;e.preventDefault();
- if(f.dataset.badd){const d=f.dataset.badd,l=f.l.value.trim();if(!l){f.l.focus();return}const b={id:uid(),start:f.s.value||'09:00',end:f.e.value||'',label:l.slice(0,120),kind:f.k.value,done:false};f.l.value='';const old=plan(d).blocks;let n=0;planEdit(d,p=>{p.blocks.push(b);n=ripple(p.blocks,b)});if(n)flash('Added "'+b.label+'".'+rippleMsg(n),()=>planEdit(d,p=>p.blocks=old));setTimeout(()=>{const i=document.querySelector(`form[data-badd="${d}"] input[name=l]`);i&&i.focus()},40)}
+ if(f.dataset.badd){const d=f.dataset.badd,l=f.l.value.trim();if(!l){f.l.focus();return}if(f.rf.value){addRep(d,f,l);return}const b={id:uid(),start:f.s.value||'09:00',end:f.e.value||'',label:l.slice(0,120),kind:f.k.value,done:false};f.l.value='';const old=plan(d).blocks;let n=0;planEdit(d,p=>{p.blocks.push(b);n=ripple(p.blocks,b)});if(n)flash('Added "'+b.label+'".'+rippleMsg(n),()=>planEdit(d,p=>p.blocks=old));setTimeout(()=>{const i=document.querySelector(`form[data-badd="${d}"] input[name=l]`);i&&i.focus()},40)}
  else{const d=f.dataset.padd,v=f.t.value.trim();if(!v)return;f.t.value='';planEdit(d,p=>p.tasks.push({id:uid(),t:v.slice(0,160),done:false}));setTimeout(()=>{const i=document.querySelector(`form[data-padd="${d}"] input`);i&&i.focus()},40)}});
 setInterval(()=>{if(view==='today'){const ae=document.activeElement;if(!(ae&&$('main').contains(ae)&&ae.matches('input,select,textarea')))render()}},60000);
 
 
+function addRep(d,f,l){const s=repState(d,d);if(!repsReady()||!repOk(s))return;const r=withAnchor({id:uid(),label:l.slice(0,120),start:f.s.value||'09:00',end:f.e.value||'',kind:f.k.value,...repFields(s),since:d});
+ const was=reps,raw=plans.get(d),old=raw?JSON.parse(JSON.stringify(raw)):{};f.l.value='';delete repSt[d];let n=0;const hit=occurs(r,d);reps=[...reps,r];
+ if(hit)planEdit(d,p=>{const b=p.blocks.find(x=>x.rid===r.id);if(b)n=ripple(p.blocks,b)});saveReps(reps);
+ flash('Added "'+r.label+'". '+repText(r)+(hit?'.':', starting '+toDate(r.anchor).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+'.')+rippleMsg(n),()=>{reps=was;if(hit)savePlan(d,old);saveReps(was)});
+ setTimeout(()=>{const i=document.querySelector(`form[data-badd="${d}"] input[name=l]`);i&&i.focus()},40)}
 function schedAdd(d,label,src,after){if(!label)return;const old=plan(d).blocks;let n=0;planEdit(d,p=>{const B=p.blocks;let st;if(after!=null&&B[after])st=B[after].end||addMin(B[after].start,30);else if(B.length){const l=B[B.length-1];st=l.end||addMin(l.start,30)}else st=d===today()?pad(Math.min(23,new Date().getHours()+1))+':00':'09:00';const nb={id:uid(),start:st,end:addMin(st,30),label:String(label).slice(0,120),kind:'task',done:false,from:src||null};B.push(nb);n=ripple(B,nb)});flash('Added "'+label+'" to '+(d===today()?'today\'s':'tomorrow\'s')+' schedule.'+(n?rippleMsg(n):' Tap the time to change it.'),n?()=>planEdit(d,p=>p.blocks=old):undefined)}
 let dragIt=null;const clearDrop=()=>document.querySelectorAll('.drop,.dropafter,.dragging').forEach(x=>x.classList.remove('drop','dropafter','dragging'));
 document.addEventListener('click',e=>{const t=e.target.closest('button[data-tosched]');if(!t||view!=='today')return;schedAdd(t.dataset.pd,t.dataset.tosched,t.dataset.src,null)});
@@ -945,7 +1018,7 @@ function vLog(){const t=today(),S=sysState(),st=startDay();
   for(let dd=1;dd<=dim;dd++){const d=y+'-'+pad(m)+'-'+pad(dd);let c;if(d<st)c='pre';else if(d>t)c='fut';else if(d===t)c=S.okT?'y t':'t';else{const ok=cleared(d);c=ok?'y':'n';mt++;if(ok)mw++}
    cells+=(c==='pre'||c==='fut')?`<span class="dc ${c}">${dd}</span>`:`<button class="dc ${c} ${d===sel?'sel':''}" data-logd="${d}" aria-label="${esc(longDate(d))}">${dd}</button>`}
   return `<div class="mon"><div class="monh"><b>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><small>${mt?mw+'/'+mt+' cleared':''}</small></div><div class="mgrid">${['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('')}${cells}</div></div>`}).join('');
- const sd=[...plans.keys()].filter(d=>d<t&&(plan(d).blocks.length||plan(d).tasks.length)).sort().reverse();
+ const rs=new Set(plans.keys());reps.forEach(r=>{for(let x=r.since;x<t&&(!r.until||x<=r.until);x=addDays(x,1))if(repHits(r,x))rs.add(x)});const sd=[...rs].filter(d=>d<t&&(plan(d).blocks.length||plan(d).tasks.length)).sort().reverse();
  return `<div class="pad"><div class="wrap"><h2>Log</h2>
  <div class="big3 logstats"><div><b>${esc(toDate(st).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</b><span>Started · day ${n}</span></div><div><b>${wins}/${n}</b><span>Days cleared${rate!=null?' · '+rate+'% of past days':''}</span></div><div><b>${S.streak} <small>/ ${S.best}</small></b><span>Streak / best</span></div><div><b>${S.lv}</b><span>Level · ${rank(S.lv)}</span></div></div>
  <div class="loggrid"><section><h3>Every day <small><i class="lg y"></i>cleared <i class="lg n"></i>missed <i class="lg t"></i>today</small></h3><div class="cal">${cal}</div></section>
@@ -1101,18 +1174,18 @@ function offlineDb(){const KEY='map-offline-data';let S;try{S=JSON.parse(localSt
  const fire=c=>(L[c]||[]).forEach(cb=>cb(snap(c)));
  return {_all:()=>S,collection:c=>({onSnapshot:cb=>{(L[c]=L[c]||[]).push(cb);setTimeout(()=>cb(snap(c)),0);return()=>{}}}),
   doc:p=>{const [c,i]=p.split('/');S[c]=S[c]||{};return {set:async d=>{S[c][i]=JSON.parse(JSON.stringify(d));persist();fire(c)},update:async d=>{S[c][i]={...(S[c][i]||{}),...JSON.parse(JSON.stringify(d))};persist();fire(c)},delete:async()=>{delete S[c][i];persist();fire(c)}}}}}
-function exportChanges(){const data={map:1,at:Date.now(),items:Object.fromEntries([...items].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),pages:Object.fromEntries([...pages].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),spaces:Object.fromEntries(spaceDocs),releases:Object.fromEntries([...rels].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys:sysCfg?{config:sysCfg}:{}};
+function exportChanges(){const data={map:1,at:Date.now(),items:Object.fromEntries([...items].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),pages:Object.fromEntries([...pages].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),spaces:Object.fromEntries(spaceDocs),releases:Object.fromEntries([...rels].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys:{...(sysCfg?{config:sysCfg}:{}),...(repsUpd?{repeats:{rules:reps,updated:repsUpd}}:{})}};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='MAP changes '+today()+'.json';document.body.appendChild(a);a.click();a.remove();flash('Saved. Open MAP online and tap "Bring in offline changes".')}
 const imp=document.createElement('input');imp.type='file';imp.accept='.json,application/json';imp.hidden=true;document.body.appendChild(imp);
 imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)return;let data;try{data=JSON.parse(await f.text())}catch(e){}
  if(!data||data.map!==1){flash('That isn\'t a MAP backup file');return}if(!db){flash('Can\'t reach your saved stuff right now');return}
  let n=0;const clean=d=>d&&typeof d==='object'&&!Array.isArray(d)?JSON.parse(JSON.stringify(d)):null;
- for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
+ for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[]),...(repsUpd?[['repeats',{updated:repsUpd}]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
   if(!have||(d.updated||0)>(have.updated||0)){const {id:_,...body}=d;write(col+'/'+id,()=>db.doc(col+'/'+id).set(body));n++}}}
  flash(n?'Brought in '+n+' change'+(n>1?'s':''):'Nothing new in that file. You\'re up to date.')});
 async function backup(){if(!db||!loaded.i){flash('Still loading your stuff, try again in a second');return}
  const ex=o=>Object.fromEntries([...o].map(([id,x])=>{const {id:_,...d}=x;return [id,d]}));
- const sys={};if(sysCfg)sys.config=sysCfg;sys.journal={tabs:JSON.parse(JSON.stringify(JS)),updated:jsUpd||Date.now()};
+ const sys={};if(sysCfg)sys.config=sysCfg;sys.journal={tabs:JSON.parse(JSON.stringify(JS)),updated:jsUpd||Date.now()};if(repsUpd)sys.repeats={rules:reps,updated:repsUpd};
  const data={map:1,backup:1,at:Date.now(),items:ex(items),pages:ex(pages),spaces:Object.fromEntries(spaceDocs),releases:ex(rels),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys};
  const name='MAP backup '+today()+'.json',blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
  const n=items.size+pages.size;
@@ -1132,6 +1205,7 @@ const timer=setTimeout(()=>{if(!loaded.i)$('sync').textContent='Still connecting
  db.collection('days').onSnapshot(s=>{days.clear();s.docs.forEach(d=>days.set(d.id,{...d.data()}));if(!s.metadata.fromCache)sl.b=1;sysLoaded=!!(sl.a&&sl.b);render();stvKick()},()=>{});
  db.collection('releases').onSnapshot(s=>{rels.clear();s.docs.forEach(d=>rels.set(d.id,{id:d.id,...d.data(),...(relPend[d.id]||{})}));if(view==='sonny')render()},()=>{});
  db.collection('plans').onSnapshot(s=>{plans.clear();s.docs.forEach(d=>plans.set(d.id,{...d.data()}));if(!s.metadata.fromCache)plansLoaded=true;if(view==='today'||view==='log')render()},()=>{plansLoaded=true});
+ db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='repeats'),x=d&&d.data();reps=(x&&Array.isArray(x.rules)?x.rules:[]).filter(r=>r&&r.id&&r.since);repsUpd=x&&x.updated||0;if(view==='today'||view==='log')render()},()=>{});
  db.collection('spaces').onSnapshot(s=>{spaceDocs.clear();s.docs.forEach(d=>spaceDocs.set(d.id,d.data()));render()},()=>{});
  db.collection('pages').onSnapshot(s=>{const ae=document.activeElement;s.docs.forEach(d=>{if(d.id===ui.page&&ae&&(ae.id==='pbody'||ae.id==='ptitle'))return;pages.set(d.id,{id:d.id,...d.data()})});if(view==='journal')render()},()=>{});
  sample=await window.MAPUSE('sample');if(ui.drawer)renderDrawer(true)})();
