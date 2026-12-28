@@ -414,6 +414,100 @@ main .pill.today{color:#7a5608;background:#d19e2c33}
 </style>
 <style>#jadd{border-style:dashed!important;opacity:.85}.jdel{margin-top:14px;font-size:13px!important}</style>
 <style>.bak .bakbtns{display:flex;gap:8px;flex-wrap:wrap}.bak span:first-child{flex:1 1 260px;line-height:1.45}</style>
+<style>@font-face{font-family:Syne;font-weight:400 800;font-display:swap;src:url(fonts/syne.woff2) format("woff2")}
+@font-face{font-family:"Permanent Marker";font-display:swap;src:url(fonts/marker.woff2) format("woff2")}
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+/* HOME: one wall. The photo is the progress bar. */
+.wallbox{background:#15342e;border-radius:18px;overflow:hidden;--ink:#f4eedf;--mute:#e3dac5;--dim:#c8bea4;color:var(--ink)}
+.hero2{border-radius:0;justify-content:flex-end;background:#0b1c18;container-type:inline-size;min-height:clamp(430px,62vh,640px);padding:22px clamp(16px,2.6vw,36px) 26px}
+.hero2::before{z-index:-1;background:linear-gradient(180deg,#0f262066 0%,transparent 26%,transparent 50%,#15342ecc 82%,#15342e 100%)}
+.wall{position:absolute;inset:0;z-index:-3;background:url(street.jpg) 50% 28%/cover}
+.wall.bare{filter:grayscale(1) contrast(1.1) brightness(1.7)}
+.wall.bare+.tint{position:absolute;inset:0;z-index:-3;background:#1f5a4d;mix-blend-mode:multiply}
+.wall.lit{z-index:-2;filter:saturate(1.25) brightness(1.25);--w:calc(var(--p)*1cqw);
+ -webkit-mask:linear-gradient(#000,#000) 0 0/var(--w) 100% no-repeat,url(spray.webp) var(--w) 0/200px 100% no-repeat;mask:linear-gradient(#000,#000) 0 0/var(--w) 100% no-repeat,url(spray.webp) var(--w) 0/200px 100% no-repeat}
+.wall.lit.none{display:none}
+.wall.lit.go{animation:lit 1.1s cubic-bezier(.3,.7,.2,1) both}
+@keyframes lit{from{--p:var(--pf)}}
+.hero2 .bot{align-items:flex-end;flex-wrap:nowrap;gap:24px}
+.lvbig{font-size:clamp(150px,25vw,330px);line-height:.72;padding:0 .06em 0 0;text-shadow:0 0 34px #d19e2c77,3px 3px 0 #0f2620;transform:rotate(-4deg);transform-origin:0 100%}
+.who2{gap:clamp(12px,2vw,28px)}
+.who2 b{font-size:clamp(34px,5.4vw,76px);line-height:.95;letter-spacing:-.03em}
+.who2 small{font-size:15px;color:#f4eedf}
+.clock{text-align:right;flex:none}
+.clock small{display:block;font-size:15px;color:#f4eedf}
+.clock b{display:block;font:800 clamp(34px,5.4vw,76px)/.95 Figtree,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:2px 0 8px}
+.sysgrid{margin:0;gap:0;grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
+.wallbox .sys{background:none;border:0;border-radius:0;padding:26px clamp(14px,2.6vw,36px) 34px}
+.wallbox .sys+.sys{border-left:2px solid #1c4038}
+.wallbox .sys-h{font-size:clamp(26px,3vw,40px);line-height:1;letter-spacing:-.03em;align-items:flex-end;margin-bottom:6px}
+.wallbox .sys h4{margin:22px 0 8px}
+.q{position:relative}
+.qbtn{position:relative;isolation:isolate;background:#1c4038;border:0;border-radius:3px;min-height:66px;padding:10px 18px;font:700 clamp(18px,1.7vw,22px)/1.2 Figtree,sans-serif;letter-spacing:-.01em}
+.qbtn:hover{background:#25524a}
+.ql.bon .qbtn{min-height:52px;font-size:17px;font-weight:600}
+.qchk{width:28px;height:28px;border-color:#c8bea4}
+.mixer{height:clamp(240px,30vw,360px);margin:20px 0 10px}
+.ch b{font-size:22px}
+.tr{width:100%;max-width:44px;border:0;border-radius:3px;overflow:visible;background:linear-gradient(#0b1c18,#0b1c18) 50% 0/6px 100% no-repeat,repeating-linear-gradient(0deg,#f4eedf38 0 1px,transparent 1px 10%)}
+.tr i{left:50%;right:auto;width:6px;margin-left:-3px;border-radius:0;box-shadow:none}
+.tr i::before{content:"";position:absolute;left:50%;top:-9px;width:34px;height:20px;margin-left:-17px;border-radius:3px;background:linear-gradient(#0b1c18,#0b1c18) 0 50%/100% 2px no-repeat,var(--c);box-shadow:0 4px 0 #0b1c18}
+.wallbox .big3{gap:0;border-top:2px solid #1c4038;padding-top:14px}
+.wallbox .big3 div{background:none;border-radius:0;padding:0}
+.wallbox .big3 b{font-size:clamp(34px,3.6vw,52px);line-height:1}
+.wallbox .rec{gap:4px;flex-wrap:nowrap;margin-top:22px}
+.wallbox .rec span{flex:none}
+.wallbox .rec i{flex:1;width:auto;height:26px;border-radius:2px}
+.rec i.y{box-shadow:none}
+/* other tabs: same street, a different stretch of it */
+h2.strip{position:relative;isolation:isolate;display:flex;align-items:flex-end;flex-wrap:wrap;gap:0 16px;min-height:clamp(120px,17vw,220px);margin:0 0 20px;padding:14px clamp(14px,2.4vw,30px) .24em;border-radius:18px;overflow:hidden;color:#f4eedf;font-size:clamp(44px,8vw,112px);line-height:.86;letter-spacing:-.05em;background:#15342e}
+h2.strip::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0b1c18e0,#0b1c1840 75%,transparent),url(street.jpg) var(--at,50% 50%)/var(--z,100%) auto;filter:saturate(1.25) brightness(1.35)}
+h2.strip .hdate{color:#f4eedf;margin:0 0 4px;font-size:17px;line-height:1.3}
+.s-tasks{--at:0% 86%;--z:112%}.s-sonny{--at:96% 60%;--z:210%}.s-journal{--at:4% 14%;--z:190%}.s-today{--at:90% 2%;--z:150%}.s-log{--at:22% 62%;--z:230%}.s-settings{--at:100% 100%;--z:170%}
+h2.strip .shinemark{margin:0 0 6px auto;width:clamp(96px,16vw,230px);aspect-ratio:4.4;background:#d19e2c;-webkit-mask:url(shine-mask.png) center/contain no-repeat;mask:url(shine-mask.png) center/contain no-repeat}
+.sys-h small{letter-spacing:0;line-height:1.3}
+main .pill.late{color:#b71007}.sys .pill.late{color:#ff8a7a}
+.rart{font-size:14px;letter-spacing:-.02em}
+/* TASKS: what's due, as four doors */
+.due4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 0;border-radius:12px 12px 0 0;overflow:hidden;background:#15342e}
+.due4 button{background:none;border:0;border-bottom:5px solid transparent;color:#e3dac5;text-align:left;padding:14px clamp(8px,1.4vw,18px) 10px;font-size:14px;font-weight:600;line-height:1.2}
+.due4 b{display:block;font:800 clamp(34px,4.6vw,60px)/1 Figtree,sans-serif;letter-spacing:-.04em;color:#f4eedf}
+.due4 button.hot b{color:#ff8a7a}
+.due4 button:hover{background:#1c4038}
+.due4 button[aria-pressed=true]{background:#1c4038;border-bottom-color:#d19e2c;color:#f4eedf}
+.duelist{border:1px solid #15342e22;border-top:0;border-radius:0 0 12px 12px;padding:8px 6px;margin-bottom:28px}
+.zone{margin-top:36px}
+.setpage{max-width:760px}
+#gear{margin-left:auto}
+#lvup{background:linear-gradient(#0b1c1866,#0b1c18d9),url(street.jpg) center/cover}
+#lvup .sys{background:none;border:0}
+#lvup .big{font-size:clamp(84px,19vw,260px);line-height:.85;text-shadow:6px 6px 0 #0b1c18}
+#lvup .lvm{font-size:clamp(20px,3vw,32px)}#lvup p{color:#f4eedf}
+#toast{width:max-content}#toast button{flex:none}
+@media(max-width:900px){.wallbox .sysgrid{grid-template-columns:1fr}.wallbox .sys+.sys{border-left:0;border-top:2px solid #1c4038}}
+@media(max-width:760px){
+ #gear{display:none}header #sync{margin-left:auto}
+ .wall{background-position:3% 30%}
+ h2.strip{--z:auto}h2.strip::before{background-size:auto 260%}
+ main h3{font-size:18px}
+ .tile em{display:none}
+ .q:has(>.ghost) .qbtn{flex:1 0 100%}
+ .big3 span{line-height:1.25;display:block}
+ .pad{padding:10px 10px 40px}
+ .hero2{min-height:max(420px,58vh);padding:12px 14px 18px}
+ .hero2 .bot{gap:10px}
+ .lvbig{font-size:clamp(130px,44vw,210px)}
+ .who2{flex-direction:column;align-items:flex-start;gap:14px}
+ .who2 b,.clock b{font-size:clamp(30px,9.4vw,44px)}
+ .who2 small,.clock small{font-size:14px}
+ .wallbox .sys{padding:20px 12px 26px}
+ .wallbox .sys-h small{font-size:13px}
+ .qbtn{padding:10px 12px;font-size:17px;min-height:60px;gap:10px}
+ .due4 button{font-size:12px}
+ .mixer{height:250px}
+}
+@media(prefers-reduced-motion:reduce){.wall.lit.go{animation:none}}
+</style>
 <style>.sv{margin-top:36px}.sv+.banner{margin-top:14px!important}.sv span:first-child{flex:1 1 260px;line-height:1.45}.sv small{display:block;opacity:.8;margin-top:4px}
 .svacts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.svacts li b{display:block;font-size:14px}.svacts li small{margin:0}
 .svset ol{margin:8px 0;padding-left:20px;line-height:1.5}.svset a{color:inherit;text-decoration:underline}
@@ -429,7 +523,7 @@ li:has(>.svrow){flex-wrap:wrap}.svrow{order:9;flex:1 0 100%;display:flex;gap:6px
   <nav id="nav" aria-label="Sections">
     <a href="#home">HOME</a><a href="#tasks">TASKS</a><a href="#sonny">SONNY</a><a href="#journal">JOURNAL</a><a href="#today">TODAY</a><a href="#log">LOG</a>
   </nav>
-  <button class="ghost" id="inst"></button><span id="sync">Loading…</span>
+  <button class="ghost" id="inst"></button><button class="ghost" id="gear" type="button" onclick="location.hash='settings'">Settings</button><span id="sync">Loading…</span>
 </header>
 <main id="main"><div class="pad"><p class="note">Loading your stuff…</p></div></main>
 <div id="scrim"></div>
@@ -644,7 +738,7 @@ document.addEventListener('change',e=>{const s=e.target.closest('select[data-svq
  const id=s.dataset.svq||s.dataset.svmin,x=qs().find(y=>y.id===id);if(!x)return;
  const cur=x.strava||{};const nl=s.dataset.svq?(s.value?{cat:s.value,min:cur.min|0}:null):{...cur,min:+s.value||0};
  editQ(id,{strava:nl});if(nl&&stv&&stv.applied){saveStv({applied:stv.applied.filter(k=>!k.endsWith(':'+id))})}setTimeout(svApply,50);
- if(nl&&!(stv&&stv.refresh))flash('Linked. Connect Strava on the Home page to start syncing.')});
+ if(nl&&!(stv&&stv.refresh))flash('Linked. Connect Strava in Settings to start syncing.')});
 function svCard(){if(OFF)return '';const on=stv&&stv.refresh;
  if(on){const acts=(stv.acts||[]).slice(0,5);const linked=activeQ().filter(x=>x.strava&&SV_CAT[x.strava.cat]);
   return `<div class="banner sv"><span><b>Strava</b> · connected${stv.athlete?' as '+esc(stv.athlete):''}<br><small>${stvBusy?'Syncing…':stvErr?esc(stvErr):stv.lastSync?'Synced '+svAgo(stv.lastSync):'Not synced yet'}</small>
@@ -668,6 +762,7 @@ const baseCfg=()=>sysCfg?{...sysCfg,quests:qs().map(x=>({...x}))}:{quests:DEF_Q.
 function toggleQ(id){if(!sysLoaded){flash('Still syncing, try again in a second');return}
  const t=today(),was=cleared(t),cur=dayDone(t);const done=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];
  if(!sysCfg)saveCfg(baseCfg());
+ const cn=l=>{const c=coreIds();return c.length?Math.round(c.filter(x=>l.includes(x)).length/c.length*100):0};ui.fresh={id,t:Date.now(),from:cn(cur)};
  const before=sysState().lv;saveDay(t,{done,core:coreIds(),updated:Date.now()});render();
  if(!was&&cleared(t))levelUp(before,sysState().lv)}
 function levelUp(a,b){$('lvm').textContent='Level '+a+' → '+b+' · '+rank(b);$('lvup').classList.add('on');$('lvok').focus()}
@@ -686,19 +781,14 @@ const left=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Ma
 let curDay=today();setInterval(()=>{const el=$('qclock');if(el)el.textContent=left();if(today()!==curDay){curDay=today();render()}},1000);
 
 /* HOME */
-function vHome(){const t=today(),wk=addDays(t,7);const open=[...items.values()].filter(x=>isOpen(x)&&x.status!=='idea');
- const late=open.filter(x=>x.due&&x.due<t).sort(sortTasks),tod=open.filter(x=>x.due===t),soon=open.filter(x=>x.due>t&&x.due<=wk).sort(sortTasks);
- const doing=open.filter(x=>!x.due&&x.status==='doing'&&!x.parent),stuck=open.filter(x=>x.status==='stuck');
+function vHome(){const t=today();
  const doneWk=[...items.values()].filter(x=>x.status==='done'&&x.doneAt&&x.doneAt>addDays(t,-7)).length;
- const sp=spaces();const S=sysState();
- const tiles=sp.map(s=>{const n=tops().filter(x=>inSpace(x,s.id)&&isOpen(x)).length;return `<button class="tile" data-space="${s.id}"><div class="art" ${art(s.img,s.c)}>${s.img?'':initials(s.name)}</div><span>${esc(s.name)}</span><em>${n} open</em></button>`}).join('')+`<button class="tile new" id="newspace"><div class="art">+</div><span>New zone</span></button>`;
+ const S=sysState();
+
  const act=activeQ(),core=act.filter(x=>x.core),bonus=act.filter(x=>!x.core),dn=dayDone(t);
  const cdone=core.filter(x=>dn.includes(x.id)).length,pct=core.length?Math.round(cdone/core.length*100):0;
  const qrow=x=>{const on=dn.includes(x.id);return `<li class="q ${on?'on':''}"><button class="qbtn" data-q="${esc(x.id)}" aria-pressed="${on}"><span class="qchk" aria-hidden="true"></span><span class="qn">${esc(x.name)}</span><span class="qr">+${x.xp|0} XP · ${esc(x.stat)}</span></button>${svQ(x)}${ui.qedit?`<button class="ghost sm" data-qcore="${esc(x.id)}">${x.core?'Make bonus':'Make core'}</button><button class="ghost sm danger" data-qdel="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button>`:''}</li>`};
- let msg;
- if(S.okT)msg=`<b class="ok">Daily Quest complete.</b> Level ${S.base} → ${S.lv}. Rewards: +50 XP, +1 WIL.${S.miss?` You recovered from ${S.miss} missed day${S.miss>1?'s':''}.`:''}`;
- else if(S.miss)msg=`<b class="bad">Penalty applied.</b> ${S.miss>1?S.miss+' Daily Quests were':'Yesterday\'s Daily Quest was'} not completed. Level ${S.missFrom} → ${S.base}. Clear today's quest to climb back.`;
- else msg=`Daily Quest has arrived. Clear every core objective before midnight to reach Level ${S.base+1}. <b class="bad">Failure: −1 Level.</b>`;
+ const fr=ui.fresh&&Date.now()-ui.fresh.t<1100?ui.fresh:null;
  const rec=[];for(let i=13;i>=0;i--){const d=addDays(t,-i);const h=S.hist.find(x=>x.d===d);rec.push(`<i class="${d===t?(S.okT?'y':'')+' t':h?(h.ok?'y':'n'):''}" title="${esc(longDate(d))}${d===t?' (today)':h?(h.ok?': cleared':': failed'):''}"></i>`)}
  const sugg=SUGG.filter(x=>!act.some(y=>y.id===x.id));
  const edit=ui.qedit?`<h4>Add a quest</h4><form class="add qadd" data-qadd="1"><input name="qn" placeholder="New quest, like 'Walk 5,000 steps'" aria-label="New quest" autocomplete="off"><select name="qs" aria-label="Stat it trains">${STATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="btn">Add</button></form>${sugg.length?`<p class="hint" style="margin-top:10px">Suggested quests (tap to add as bonus, then "Make core" if you want it required):</p><div class="chips">${sugg.map(x=>`<button class="chip" data-qsug="${x.id}">+ ${esc(x.name)}</button>`).join('')}</div>`:''}`:'';
@@ -707,19 +797,17 @@ function vHome(){const t=today(),wk=addDays(t,7);const open=[...items.values()].
  const top=Math.max(20,...STATS.map(([k])=>S.stats[k]));
  return `<div class="pad"><div class="wrap">
  ${dk.ask?`<div class="banner"><span>Turn on reminders, the tray icon and Alt+Shift+N quick add.</span><button class="btn" id="perm">Turn on</button></div>`:''}
- <section class="hero2" aria-label="Status">
-  <div class="tag" role="status"><span class="ic">SYSTEM</span><span>${msg}</span></div>
+ <div class="wallbox"><section class="hero2" aria-label="Status">
+  <div class="wall bare"></div><div class="tint"></div><div class="wall lit ${pct?'':'none'} ${fr?'go':''}" style="--p:${pct>=100?100:pct};--pf:${fr?fr.from:pct};${fr?'animation-delay:-'+(Date.now()-fr.t)+'ms':''}" role="progressbar" aria-label="Core quests cleared today" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"></div>
   <div class="bot">
    <div class="who2"><span class="lvbig" aria-label="Level ${S.lv}">${S.lv}</span><div><small>Level ${S.lv} · Seeker</small><b>Alex</b><small>${rank(S.lv)}</small></div></div>
-   <div class="xpw"><div class="barl"><span>Daily quest <b>${cdone}/${core.length}</b></span><span>${S.okT?'Level up earned':'Level '+(S.base+1)+' at 100%'}</span></div>
-    <div class="bar ${S.okT?'full':''}" role="progressbar" aria-label="Daily quest progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-    <div class="barl"><span>Total XP <b>${S.xp}</b></span><span>Time left <b id="qclock">${left()}</b></span></div></div>
+   <div class="clock"><small>${S.okT?'New quest in':'Until midnight'}</small><b id="qclock">${left()}</b><small>${cdone} of ${core.length} core quests</small><small>${S.xp} XP total</small></div>
   </div>
  </section>
  <div class="sysgrid">
- <section class="sys" aria-label="Daily quest"><div class="sys-h">Daily quest <small>clear every core quest to level up</small></div>
+ <section class="sys" aria-label="Daily quest"><div class="sys-h">Daily quest <small>clear the core to level up</small></div>
   <h4>Core <small>required, miss one and you lose a level</small></h4><ul class="ql">${core.map(qrow2).join('')}</ul>
-  <h4>Bonus <small>optional, extra XP and stats</small></h4><ul class="ql">${bonus.map(qrow2).join('')||'<li class="empty">None yet. Tap Edit quests to add some.</li>'}</ul>
+  <h4>Bonus <small>optional, extra XP and stats</small></h4><ul class="ql bon">${bonus.map(qrow2).join('')||'<li class="empty">None yet. Tap Edit quests to add some.</li>'}</ul>
   ${edit}
   <div class="qfoot"><button class="ghost sm" id="qedit">${ui.qedit?'Done editing':'Edit quests'}</button></div>
  </section>
@@ -727,21 +815,11 @@ function vHome(){const t=today(),wk=addDays(t,7);const open=[...items.values()].
   <div class="mixer">${STATS.map(([k,n])=>`<div class="ch" title="${n}"><b>${S.stats[k]}</b><div class="tr"><i style="--c:${STC[k]};height:${Math.round(S.stats[k]/top*100)}%"></i></div><small>${k}</small></div>`).join('')}</div>
   <div class="big3"><div><b>${S.streak}</b><span>Day streak</span></div><div><b>${S.best}</b><span>Best streak</span></div><div><b>${doneWk}</b><span>Tasks this week</span></div></div>
   <div class="rec" aria-label="Last 14 days"><span>Last 14 days</span>${rec.join('')}</div>
- </section></div>
- <div class="quests"><h3>Quest log <small>${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</small></h3>
- ${addBar({},'Add a quest… try "pay rent fri #money"')}<p class="hint">Picks up today, tomorrow, fri or 12/20, and tags like #school, #money or #tiktok. Each finished task is +10 XP.</p>
- <div class="stats"><div class="stat ${late.length?'hot':''}"><b>${late.length}</b><span>Overdue</span></div><div class="stat"><b>${tod.length}</b><span>Due today</span></div><div class="stat"><b>${soon.length}</b><span>Next 7 days</span></div><div class="stat"><b>${doneWk}</b><span>Done this week</span></div></div>
- ${late.length?`<h3>Overdue</h3>${list(late,1)}`:''}
- <h3>Today</h3>${list(tod,1)||'<p class="empty">Nothing due today.</p>'}
- ${soon.length?`<h3>Next 7 days</h3>${list(soon,1)}`:''}
- ${doing.length?`<h3>In progress, no date</h3>${list(doing,1)}`:''}
- ${stuck.length?`<h3>Attempted but thwarted</h3>${list(stuck,1)}`:''}</div>
- <div class="zone"><h3>Zones</h3><div class="tiles">${tiles}</div></div>
- <div class="zone mapzone"><h3>Mind map</h3>${mapInner()}</div>
- ${OFF?`<div class="banner" style="margin-top:36px"><span>You're on the offline copy. Changes save on this computer. When you're back online, save them and bring them into MAP.</span><button class="btn" id="exp">Save changes for MAP</button></div>`:`${svCard()}<div class="banner bak" style="margin-top:36px"><span><b>Backup</b><br>Save a copy of everything in MAP to your phone, computer or Google Drive. Restore puts back anything missing, and brings in offline-copy changes too.</span><span class="bakbtns"><button class="btn" id="bak">Download backup</button><button class="ghost" id="imp">Restore from file</button></span></div>`}</div></div>`}
+ </section></div></div>
+ </div></div>`}
 
 /* SPACE */
-function vSpace(sid){const s=spaces().find(x=>x.id===sid);if(!s)return `<div class="pad"><p class="empty">That space is gone. <a href="#home" style="color:#fff">Back home</a></p></div>`;
+function vSpace(sid){const s=spaces().find(x=>x.id===sid);if(!s)return `<div class="pad"><p class="empty">That space is gone. <a href="#tasks" style="color:inherit">Back to Tasks</a></p></div>`;
  const all=tops().filter(x=>inSpace(x,sid));const open=all.filter(isOpen).length;
  const base={area:s.areas[0],...(sid==='creative'?{kind:'video',status:'idea'}:{})};
  let body;
@@ -766,10 +844,23 @@ function table(arr){const qq=ui.q.toLowerCase();let rows=arr;if(qq)rows=[...item
   <form class="newrow" data-add='${esc(JSON.stringify({status:s.id,area:(arr[0]&&areaOf(arr[0]))||ui.defArea||'life'}))}'><span aria-hidden="true">+</span><input placeholder="New page" aria-label="New task in ${s.name}" autocomplete="off"></form>`}`}).join('')}
 
 /* TASKS */
+const DUE=[['late','Overdue','Nothing overdue.'],['tod','Due today','Nothing due today.'],['soon','Next 7 days','Nothing due in the next 7 days.'],['fin','Done this week','Nothing finished in the last 7 days.']];
+function dueBox(){const t=today(),wk=addDays(t,7);const all=[...items.values()],open=all.filter(x=>isOpen(x)&&x.status!=='idea');
+ const L={late:open.filter(x=>x.due&&x.due<t).sort(sortTasks),tod:open.filter(x=>x.due===t),soon:open.filter(x=>x.due>t&&x.due<=wk).sort(sortTasks),fin:all.filter(x=>x.status==='done'&&x.doneAt&&x.doneAt>addDays(t,-7)).sort((a,b)=>b.doneAt.localeCompare(a.doneAt))};
+ const k=ui.due||(L.late.length?'late':L.tod.length?'tod':'soon');
+ return `<div class="due4" role="group" aria-label="What's due">${DUE.map(([id,n])=>`<button data-due4="${id}" aria-pressed="${id===k}" class="${id==='late'&&L.late.length?'hot':''}"><b>${L[id].length}</b>${n}</button>`).join('')}</div><div class="duelist">${list(L[k],1)||`<p class="empty">${DUE.find(x=>x[0]===k)[2]}</p>`}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-due4]');if(!b)return;ui.due=b.dataset.due4;render()});
+function vSettings(){return `<div class="pad"><div class="wrap"><h2 class="strip s-settings">Settings</h2><div class="setpage">
+ ${OFF?`<div class="banner" style="margin-top:36px"><span>You're on the offline copy. Changes save on this computer. When you're back online, save them and bring them into MAP.</span><button class="btn" id="exp">Save changes for MAP</button></div>`:`${svCard()}<div class="banner bak" style="margin-top:36px"><span><b>Backup</b><br>Save a copy of everything in MAP to your phone, computer or Google Drive. Restore puts back anything missing, and brings in offline-copy changes too.</span><span class="bakbtns"><button class="btn" id="bak">Download backup</button><button class="ghost" id="imp">Restore from file</button></span></div>`}</div></div></div>`}
 function vTasks(){const sp=spaces();const arr=tops().filter(x=>inSpace(x,ui.space));const sel=sp.find(s=>s.id===ui.space);ui.defArea=sel?sel.areas[0]:'life';
- return `<div class="pad"><div class="wrap"><h2>Tasks</h2>
+ const tiles=sp.map(s=>{const n=tops().filter(x=>inSpace(x,s.id)&&isOpen(x)).length;return `<button class="tile" data-space="${s.id}"><div class="art" ${art(s.img,s.c)}>${s.img?'':initials(s.name)}</div><span>${esc(s.name)}</span><em>${n} open</em></button>`}).join('')+`<button class="tile new" id="newspace"><div class="art">+</div><span>New zone</span></button>`;
+ return `<div class="pad"><div class="wrap"><h2 class="strip s-tasks">Tasks</h2>
+ ${addBar({},'Add a quest… try "pay rent fri #money"')}<p class="hint">Picks up today, tomorrow, fri or 12/20, and tags like #school, #money or #tiktok. Each finished task is +10 XP.</p>
+ ${dueBox()}
  <div class="chips"><button class="chip" data-sp="all" aria-pressed="${ui.space==='all'}">All</button>${sp.map(s=>`<button class="chip" data-sp="${s.id}" aria-pressed="${ui.space===s.id}">${esc(s.name)}</button>`).join('')}<span style="flex:1"></span><input class="search" id="q" type="search" placeholder="Search" value="${esc(ui.q)}" aria-label="Search tasks"></div>
- ${table(arr)}</div></div>`}
+ ${table(arr)}
+ <div class="zone"><h3>Zones</h3><div class="tiles">${tiles}</div></div>
+ <div class="zone mapzone"><h3>Mind map</h3>${mapInner()}</div></div></div>`}
 
 /* MAP */
 function mapTree(){return {name:'Alex',kids:spaces().map(s=>{const l=tops().filter(x=>inSpace(x,s.id));const node={name:s.name,c:s.c,img:s.img,sp:1,kids:[]};
@@ -809,7 +900,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('#jadd,#jdel');if
 function vJournal(){if(!ui.jsec){try{ui.jsec=localStorage.getItem('map-jsec')}catch(e){}}const sec=JS.find(x=>x.id===ui.jsec)||JS[0];ui.jsec=sec.id;
  const all=[...pages.values()];const ps=all.filter(x=>secOf(x)===sec.id).sort((a,b)=>(b.updated||0)-(a.updated||0));
  if(!ui.page||!pages.has(ui.page)||secOf(pages.get(ui.page))!==sec.id)ui.page=ps[0]?.id||null;const p=pages.get(ui.page);
- return `<div class="pad"><div class="wrap"><h2>Journal</h2>
+ return `<div class="pad"><div class="wrap"><h2 class="strip s-journal">Journal</h2>
  <div class="jtabs" role="tablist" aria-label="Journal sections">${JS.map(x=>`<button role="tab" class="jtab" data-jsec="${x.id}" aria-selected="${x.id===sec.id}" style="--c:${x.c}">${esc(x.name)}<small>${all.filter(y=>secOf(y)===x.id).length}</small></button>`).join('')}<button class="jtab jadd" id="jadd" aria-label="Add a tab" title="Add a tab">+ Tab</button></div>
  <div class="notes" style="--c:${sec.c}"><div class="plist"><button class="ghost" id="newpage">+ New ${sec.one}</button>${ps.map(x=>`<button data-page="${x.id}" ${x.id===ui.page?'aria-current="page"':''}>${esc(x.title||'Untitled')}</button>`).join('')}${JS.length>1?`<button class="ghost danger jdel" id="jdel">Delete "${esc(sec.name)}" tab</button>`:''}</div>
  ${p?`<div class="editor"><input id="ptitle" value="${esc(p.title)}" placeholder="Untitled" aria-label="Page title"><textarea id="pbody" placeholder="${esc(sec.ph)}" aria-label="Page text">${esc(p.body||'')}</textarea><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="hint" id="psaved">Saves as you type</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="psec" class="psec" aria-label="Move to section">${JS.map(x=>`<option value="${x.id}" ${x.id===sec.id?'selected':''}>In: ${esc(x.name)}</option>`).join('')}</select><button class="ghost danger" id="pdel">Delete</button></span></div></div>`:`<p class="empty">No ${esc(sec.name.toLowerCase())} yet. Tap "+ New ${sec.one}".</p>`}</div></div></div>`}
@@ -842,7 +933,7 @@ function vSonny(){const L=relList();if(!ui.rel){try{ui.rel=localStorage.getItem(
   <div style="margin-top:22px"><button class="ghost danger sm" id="rdel">Delete this ${kl(r.kind)==='EP'?'EP':kl(r.kind).toLowerCase()}</button></div></div>
   <aside class="rnotes"><h3>Notes</h3><textarea class="sn-in" id="rnotes" placeholder="Concept, sound, references, features, rollout ideas…" aria-label="Notes">${esc(r.notes||'')}</textarea><p class="hint" id="rsaved">Saves as you type</p></aside>`}
  else body=`<div class="rmain"><p class="empty">Start your first single, EP or album with the buttons on the left.</p></div>`;
- return `<div class="pad"><div class="wrap"><h2>SONNY</h2><p class="sub">Singles, EPs, albums, tracklists and what's left to do.</p><div class="sonny">${side}${body}</div></div></div>`}
+ return `<div class="pad"><div class="wrap"><h2 class="strip s-sonny">SONNY<span class="shinemark" aria-hidden="true"></span></h2><p class="sub" style="margin-top:0">Singles, EPs, albums, tracklists and what's left to do.</p><div class="sonny">${side}${body}</div></div></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!$('main').contains(t)||view!=='sonny')return;const d=t.dataset;
  if(d.rel){if(ui.rel)flushRel(ui.rel);ui.rel=d.rel;try{localStorage.setItem('map-rel',ui.rel)}catch(e){}render();return}
  if(d.newrel){const sg=d.newrel==='single';const r={id:'r'+uid(),title:'New '+(d.newrel==='ep'?'EP':d.newrel),kind:d.newrel,status:'Planning',target:null,notes:'',tracks:sg?[{id:uid(),title:'New single',st:'Idea'}]:[],todos:[sg?'Finish the song':'Lock the tracklist','Cover art','Mix and master','Release date and rollout plan'].map(x=>({id:uid(),t:x,done:false})),order:Date.now(),created:Date.now()};ui.rel=r.id;try{localStorage.setItem('map-rel',ui.rel)}catch(e){}saveRel(r);setTimeout(()=>{const i=$('rtitle');i&&(i.focus(),i.select())},60);return}
@@ -956,7 +1047,7 @@ function dayPanel(d,isToday){const pl=plan(d);const nm=new Date().getHours()*60+
   ${due.length?`<h4>${isToday?'Due today or overdue':'Due tomorrow'} <small>from Tasks</small></h4><ul class="list">${due.map(x=>`<li class="trk dr" draggable="true" data-drag="${esc(x.title)}" data-src="${x.id}"><span class="grip" aria-hidden="true">⋮⋮</span><button class="chkwrap" data-tog="${x.id}" aria-label="Mark done: ${esc(x.title)}"><span class="chk"></span></button><button class="ttl" data-open="${x.id}">${esc(x.title||'Untitled')}<small>${esc(A(areaOf(x)).name)}${x.due<d?' · overdue':''}</small>${onS(x.id)}</button><button class="x sch" data-tosched="${esc(x.title)}" data-src="${x.id}" data-pd="${d}" title="Add to schedule" aria-label="Add ${esc(x.title)} to schedule">⏱</button></li>`).join('')}</ul>`:''}
  </section></div>`}
 function vToday(){const t=today(),tm=addDays(t,1);const L=d=>toDate(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
- return `<div class="pad"><div class="wrap"><h2>Today <small class="hdate">${L(t)}</small></h2>${dayPanel(t,true)}
+ return `<div class="pad"><div class="wrap"><h2 class="strip s-today">Today <small class="hdate">${L(t)}</small></h2>${dayPanel(t,true)}
  <h2 class="tmh">Plan tomorrow <small class="hdate">${L(tm)}</small></h2>${dayPanel(tm,false)}${repList()}</div></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||(view!=='today'&&view!=='log'))return;const d=t.dataset,pd=d.pd;
  if(d.bdone!=null){planEdit(pd,p=>{const b=p.blocks[+d.bdone];if(b)b.done=!b.done});return}
@@ -1019,7 +1110,7 @@ function vLog(){const t=today(),S=sysState(),st=startDay();
    cells+=(c==='pre'||c==='fut')?`<span class="dc ${c}">${dd}</span>`:`<button class="dc ${c} ${d===sel?'sel':''}" data-logd="${d}" aria-label="${esc(longDate(d))}">${dd}</button>`}
   return `<div class="mon"><div class="monh"><b>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><small>${mt?mw+'/'+mt+' cleared':''}</small></div><div class="mgrid">${['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('')}${cells}</div></div>`}).join('');
  const rs=new Set(plans.keys());reps.forEach(r=>{for(let x=r.since;x<t&&(!r.until||x<=r.until);x=addDays(x,1))if(repHits(r,x))rs.add(x)});const sd=[...rs].filter(d=>d<t&&(plan(d).blocks.length||plan(d).tasks.length)).sort().reverse();
- return `<div class="pad"><div class="wrap"><h2>Log</h2>
+ return `<div class="pad"><div class="wrap"><h2 class="strip s-log">Log</h2>
  <div class="big3 logstats"><div><b>${esc(toDate(st).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</b><span>Started · day ${n}</span></div><div><b>${wins}/${n}</b><span>Days cleared${rate!=null?' · '+rate+'% of past days':''}</span></div><div><b>${S.streak} <small>/ ${S.best}</small></b><span>Streak / best</span></div><div><b>${S.lv}</b><span>Level · ${rank(S.lv)}</span></div></div>
  <div class="loggrid"><section><h3>Every day <small><i class="lg y"></i>cleared <i class="lg n"></i>missed <i class="lg t"></i>today</small></h3><div class="cal">${cal}</div></section>
  <section><h3>Day details <small>tap a day</small></h3>${dayDetail(sel)}</section></div>
@@ -1049,17 +1140,17 @@ function renderDrawer(force){const it=items.get(ui.drawer);if(!it){if(ui.drawer)
  <p class="hint" id="aimsg" style="margin-top:8px"></p>`}
 
 /* render */
-const views={home:vHome,tasks:vTasks,map:vMap,journal:vJournal,sonny:vSonny,today:vToday,log:vLog};
+const views={home:vHome,tasks:vTasks,map:vMap,journal:vJournal,sonny:vSonny,today:vToday,log:vLog,settings:vSettings};
 function render(){if(!loaded.i&&db!==false)return;
  const main=$('main');const ae=document.activeElement;
  if(main.contains(ae)&&ae.matches('#ptitle,#pbody,.add input,.newrow input,.cin[data-tag],.sn-in')&&(ae.value||ae.matches('.cin,.sn-in'))){renderDrawer();later('dk',syncDesktop,400);return}
  const keepQ=ae&&ae.id==='q';const st=main.scrollTop;
- main.innerHTML=view.startsWith('space-')?vSpace(view.slice(6)):views[view]();if(view==='map'||view==='home')drawMap();main.scrollTop=st;
+ main.innerHTML=view.startsWith('space-')?vSpace(view.slice(6)):views[view]();if(view==='map'||view==='tasks')drawMap();main.scrollTop=st;
  if(keepQ){const qe=$('q');qe.focus();qe.setSelectionRange(qe.value.length,qe.value.length)}
- document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view||(a.hash==='#home'&&view.startsWith('space-'))));renderDrawer();later('dk',syncDesktop,400)}
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view||(a.hash==='#tasks'&&view.startsWith('space-'))));renderDrawer();later('dk',syncDesktop,400)}
 function route(){const h=location.hash.slice(1);{const ae=document.activeElement;if(ae&&ae!==document.body&&$('main').contains(ae)&&ae.blur)ae.blur()}view=views[h]||h.startsWith('space-')?h:'home';if(h==='notes')view='journal';$('main').scrollTop=0;render()}
 addEventListener('hashchange',route);
-const ro=new ResizeObserver(()=>(view==='map'||view==='home')&&drawMap());ro.observe($('main'));
+const ro=new ResizeObserver(()=>(view==='map'||view==='tasks')&&drawMap());ro.observe($('main'));
 
 /* space dialog */
 let dlgMode=null;
@@ -1139,7 +1230,7 @@ function drawIcon(size,template){const c=document.createElement('canvas');c.widt
  for(let i=0;i<6;i++){const ang=-Math.PI/2+i*Math.PI/3,x=128+80*Math.cos(ang),y=128+80*Math.sin(ang);g.strokeStyle=template?'#000':'#2f524a';g.lineWidth=6*s;g.beginPath();g.moveTo(128*s,128*s);g.lineTo(x*s,y*s);g.stroke();g.fillStyle=template?'#000':'#fff';g.beginPath();g.arc(x*s,y*s,24*s,0,7);g.fill()}
  g.fillStyle=template?'#000':'#d19e2c';g.beginPath();g.arc(128*s,128*s,48*s,0,7);g.fill();return c.toDataURL('image/png')}
 const dueNow=()=>{const t=today();return [...items.values()].filter(x=>isOpen(x)&&x.status!=='idea'&&x.due&&x.due<=t).sort(sortTasks)};
-function quickAdd(){location.hash='#home';dk.api&&dk.api.window.show().catch(()=>{});setTimeout(()=>{const i=document.querySelector('main form.add input');i&&(i.scrollIntoView({block:'center'}),i.focus())},200)}
+function quickAdd(){location.hash='#tasks';dk.api&&dk.api.window.show().catch(()=>{});setTimeout(()=>{const i=document.querySelector('main form.add input');i&&(i.scrollIntoView({block:'center'}),i.focus())},200)}
 let lastTray='';
 function syncDesktop(){const d=dk.api;if(!d||!loaded.i)return;const due=dueNow();
  d.app.dock.setBadge(due.length?String(due.length):'').catch(()=>{});

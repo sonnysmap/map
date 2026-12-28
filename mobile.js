@@ -25,7 +25,6 @@ st.textContent=`#tabbar,#mtop,#msheet,#mscrim{display:none}
  #tabbar a[aria-current]{opacity:1}
  #tabbar .shine{width:50px;height:12px;background:currentColor;-webkit-mask:url(shine-mask.png) center/contain no-repeat;mask:url(shine-mask.png) center/contain no-repeat}
  #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}#toast:not(.on){visibility:hidden}
- .banner:has(#imp){display:none!important}
  #mscrim{position:fixed;inset:0;background:#0006;z-index:35}
  #msheet{position:fixed;left:0;right:0;bottom:0;z-index:36;background:#fff;color:#15342e;border-radius:18px 18px 0 0;padding:10px 16px max(16px,env(safe-area-inset-bottom));flex-direction:column;gap:2px;font-family:Figtree,system-ui,sans-serif}
  body.m-open #mscrim{display:block}body.m-open #msheet{display:flex}
@@ -50,7 +49,8 @@ function build(){
  const sh=document.createElement('div');sh.id='msheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Settings');
  sh.innerHTML=`<div class="grab"></div><h3>Settings</h3>
  <button type="button" data-act="lock" hidden></button>
- <button type="button" data-act="imp">⤓ Bring in offline changes</button>
+ <button type="button" data-act="imp">⤓ Restore from file</button>
+ <button type="button" data-act="more">Backup and more</button>
  <button type="button" data-act="so" class="danger" hidden>Sign out</button>
  <small class="msync"></small>`;
  document.body.append(scrim,sh);
@@ -68,9 +68,10 @@ function build(){
  sh.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;close();
   if(b.dataset.act==='lock')document.getElementById('lockbtn')?.click();
   if(b.dataset.act==='imp'){const f=[...document.querySelectorAll('input[type=file]')].find(x=>/json/.test(x.accept));f&&f.click()}
+  if(b.dataset.act==='more')location.hash='settings';
   if(b.dataset.act==='so')so()?.click();
  });
- const mark=()=>{const v=location.hash.slice(1)||'home';const cur=v.startsWith('space-')?'home':v==='notes'?'journal':v;
+ const mark=()=>{const v=location.hash.slice(1)||'home';const cur=v.startsWith('space-')?'tasks':v==='notes'?'journal':v;
   bar.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+cur));
   top.querySelector('[data-go]').toggleAttribute('aria-current',cur==='log')};
  addEventListener('hashchange',mark);mark();
