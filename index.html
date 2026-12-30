@@ -508,6 +508,30 @@ main .pill.late{color:#b71007}.sys .pill.late{color:#ff8a7a}
 }
 @media(prefers-reduced-motion:reduce){.wall.lit.go{animation:none}}
 </style>
+<style>#why{position:fixed;inset:0;z-index:60;overflow:auto;display:grid;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));background:linear-gradient(#0005,#000c 55%,#000d),url(street.jpg) 30% 30%/cover;color:#f4eedf}
+#why[hidden]{display:none}
+#why form{width:min(720px,100%);margin:auto;display:flex;flex-direction:column}
+#why .whyl{margin:0;font-size:16px;text-shadow:0 1px 8px #0b1c18}
+#why blockquote{margin:8px 0 30px;font:400 clamp(38px,7.4vw,72px)/1.02 "Permanent Marker",cursive;color:#d19e2c;transform:rotate(-1.5deg);transform-origin:0 50%;text-shadow:3px 3px 0 #0b1c18;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;padding:0 6px 6px 0}
+#why h2{margin:0 0 16px;font:800 clamp(34px,7vw,64px)/.98 Syne,sans-serif;letter-spacing:-.04em;color:#f4eedf}
+#why .whyd{max-height:34vh;overflow:auto;margin-bottom:18px}
+#why .whyd>div+div{margin-top:14px}
+#why .whyd b{display:block;font-size:14px;font-weight:600;color:#e3dac5;margin-bottom:2px}
+#why .whyd span{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid #f4eedf2e}
+#why .whyd i{font:700 19px/1.2 Figtree,sans-serif}
+#why .ghost{flex:none;color:#f4eedf;border-color:#f4eedf66;min-height:40px;background:none}
+#why label{font-size:14px;font-weight:600;color:#e3dac5;margin-bottom:6px}
+#why textarea{width:100%;box-sizing:border-box;background:#f4eedf;color:#15342e;border:0;border-radius:3px;padding:12px 14px;font:500 18px/1.4 Figtree,sans-serif;resize:vertical}
+#why textarea:focus-visible,#why button:focus-visible{outline:3px solid #d19e2c;outline-offset:2px}
+#whye{min-height:1.4em;margin:6px 0;font-size:15px;color:#ff9a8c}
+#why .btn{min-height:52px;font-size:17px}
+.whylog{list-style:none;padding:0;margin:0 0 30px}.whylog li{padding:12px 0;border-bottom:1px solid #15342e22}
+.whylog q{display:block;font:700 19px/1.3 Figtree,sans-serif;overflow-wrap:anywhere}.whylog small{color:#5f716a;font-size:14px}
+.whyr{margin:0 0 12px;font-size:16px}
+/* the street photo is always in full color */
+.wall.lit{-webkit-mask:none;mask:none}.hero2::before{background:linear-gradient(180deg,transparent 52%,#15342ecc 84%,#15342e 100%)}
+.clock small,.who2 small{text-shadow:0 0 3px #0b1c18,0 1px 10px #0b1c18}
+</style>
 <style>.bamt{flex:none;font:800 19px/1 Figtree,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}.bamt small{font:500 13px Figtree,sans-serif;letter-spacing:0;color:var(--mute)}
 main .bills .bamt small,main .duelist .bamt small{color:#5f716a}
 .bills{border:1px solid #15342e22;border-radius:12px;margin:-12px 0 28px;padding:0 6px}.bills summary{display:flex;align-items:baseline;gap:12px;padding:14px 10px;cursor:pointer;list-style:none}.bills summary::-webkit-details-marker{display:none}
@@ -725,8 +749,36 @@ const dayCore=d=>d===today()?coreIds():((days.get(d)&&days.get(d).core)||coreIds
 const cleared=d=>{const c=dayCore(d),dn=dayDone(d);return c.length>0&&c.every(id=>dn.includes(id))};
 const startDay=()=>[sysCfg&&sysCfg.start,[...days.keys()].sort()[0]].filter(Boolean).sort()[0]||today();
 const rank=lv=>lv>=50?'Unbroken':lv>=35?'Ascendant':lv>=20?'Disciplined':lv>=10?'Adept':lv>=5?'Initiate':'Novice';
+/* SAY WHY: open MAP after a missed core day and it asks why before letting you in, with your last excuse on screen.
+   The answer is saved on that day's record (days/<date>.why), so it syncs, backs up and shows in Log. */
+const WHY_FROM='2026-12-29'; // days before this keep the old lose-a-level rule and are never asked about
+const qName=id=>(qs().find(x=>x.id===id)||SUGG.find(y=>y.id===id)||{name:'Removed quest'}).name;
+const skipped=d=>{const dn=dayDone(d);return dayCore(d).filter(id=>!dn.includes(id))};
+const whyOf=d=>String((days.get(d)||{}).why||'');
+const whyDays=()=>sysState().hist.filter(h=>!h.ok&&h.d>=WHY_FROM&&skipped(h.d).length).map(h=>h.d);
+function whyOwed(){return whyDays().filter(d=>!whyOf(d))}
+const whyDate=d=>d===addDays(today(),-1)?'Yesterday':toDate(d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+// the last thing you said when you skipped any of these quests
+function lastExcuse(ids,before){const d=whyDays().filter(x=>x<before&&whyOf(x)&&skipped(x).some(id=>ids.includes(id))).pop();return d?{d,ids:skipped(d).filter(id=>ids.includes(id)),why:whyOf(d)}:null}
+let whyArm=true;const whyEl=document.createElement('div');whyEl.id='why';whyEl.hidden=true;whyEl.setAttribute('role','dialog');whyEl.setAttribute('aria-modal','true');whyEl.setAttribute('aria-labelledby','whyt');
+whyEl.innerHTML='<form><div id="whyq"></div><label for="whyx">Your reason</label><textarea id="whyx" rows="3" maxlength="400" autocomplete="off"></textarea><p id="whye" role="alert"></p><button class="btn">Let me in</button></form>';
+document.body.append(whyEl);
+function whyShut(){if(whyEl.hidden)return;whyEl.hidden=true;[...document.body.children].forEach(x=>{if(x.dataset.whyInert){x.inert=false;delete x.dataset.whyInert}})}
+function whyPaint(){const owed=whyOwed();if(!owed.length){whyShut();return}
+ const last=owed[owed.length-1],ids=[...new Set(owed.flatMap(skipped))],ex=lastExcuse(ids,owed[0]);const one=ids.length===1;
+ $('whyq').innerHTML=(ex?`<p class="whyl">Last time you skipped ${esc(ex.ids.length===1?qName(ex.ids[0]):ex.ids.length+' of these')}, you said</p><blockquote>${esc(ex.why)}</blockquote>`:'')
+  +`<h2 id="whyt">${ex?'So why this time?':'Why’d you skip?'}</h2><div class="whyd">${owed.slice(-7).reverse().map(d=>`<div><b>${esc(whyDate(d))}</b>${skipped(d).map(id=>`<span><i>${esc(qName(id))}</i><button type="button" class="ghost sm" data-whydid="${esc(id)}" data-wd="${d}" aria-label="I did ${esc(qName(id))}, I forgot to tick it">I did it</button></span>`).join('')}</div>`).join('')}${owed.length>7?`<p>and ${owed.length-7} more ${owed.length>8?'days':'day'} before that</p>`:''}</div>`}
+function whyOpen(){whyPaint();if(!whyOwed().length||!whyEl.hidden)return;$('whyx').value='';$('whye').textContent='';whyEl.hidden=false;whyEl.scrollTop=0;
+ [...document.body.children].forEach(x=>{if(x!==whyEl&&!['maplock','login'].includes(x.id)&&!x.inert){x.inert=true;x.dataset.whyInert='1'}});if(matchMedia('(pointer:fine)').matches)$('whyx').focus()}
+// asked when MAP opens or comes back to the front, never in the middle of using it, and only once your record has synced
+function whyCheck(){if(!whyEl.hidden){whyPaint();return}if(!whyArm||!sysLoaded)return;whyArm=false;if(whyOwed().length)whyOpen()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){whyArm=true;whyCheck()}});
+whyEl.addEventListener('click',e=>{const b=e.target.closest('[data-whydid]');if(!b)return;toggleQDay(b.dataset.wd,b.dataset.whydid);if(whyEl.hidden)flash('Fixed. That day counts as cleared')});
+whyEl.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const t=$('whyx').value.trim();if(t.replace(/\s/g,'').length<8){$('whye').textContent='Say a little more than that.';$('whyx').focus();return}
+ whyOwed().forEach(d=>{const c=days.get(d)||{};saveDay(d,{...c,core:c.core||coreIds(),done:c.done||[],why:t,whyAt:Date.now(),updated:Date.now()})});whyShut();render()});
+const whyLog=()=>{const L=whyDays().filter(whyOf).reverse();return L.length?`<h3>Why you skipped <small>${L.length} ${L.length>1?'days':'day'}</small></h3><ul class="whylog">${L.map(d=>`<li><q>${esc(whyOf(d))}</q><small>${esc(toDate(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))} · ${esc(skipped(d).map(qName).join(', '))}</small></li>`).join('')}</ul>`:''};
 function sysState(){const t=today();let lv=1,streak=0,best=0;const hist=[];
- for(let d=startDay(),n=0;d<t&&n<3660;d=addDays(d,1),n++){const ok=cleared(d);const from=lv;lv=ok?lv+1:Math.max(1,lv-1);streak=ok?streak+1:0;best=Math.max(best,streak);hist.push({d,ok,from,to:lv})}
+ for(let d=startDay(),n=0;d<t&&n<3660;d=addDays(d,1),n++){const ok=cleared(d);const from=lv;lv=ok?lv+1:d<WHY_FROM?Math.max(1,lv-1):lv;streak=ok?streak+1:0;best=Math.max(best,streak);hist.push({d,ok,from,to:lv})}
  const okT=cleared(t),base=lv;if(okT){lv++;streak++;best=Math.max(best,streak)}
  const stats={};STATS.forEach(([k])=>stats[k]=5);let xp=0;const qm=new Map(qs().map(x=>[x.id,x]));
  days.forEach(v=>(v.done||[]).forEach(id=>{const x=qm.get(id)||SUGG.find(y=>y.id===id);if(x&&stats[x.stat]!=null){stats[x.stat]++;xp+=x.xp||10}}));
@@ -740,7 +792,6 @@ const baseCfg=()=>sysCfg?{...sysCfg,quests:qs().map(x=>({...x}))}:{quests:DEF_Q.
 function toggleQ(id){if(!sysLoaded){flash('Still syncing, try again in a second');return}
  const t=today(),was=cleared(t),cur=dayDone(t);const done=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];
  if(!sysCfg)saveCfg(baseCfg());
- const cn=l=>{const c=coreIds();return c.length?Math.round(c.filter(x=>l.includes(x)).length/c.length*100):0};ui.fresh={id,t:Date.now(),from:cn(cur)};
  const before=sysState().lv;saveDay(t,{done,core:coreIds(),updated:Date.now()});render();
  if(!was&&cleared(t))levelUp(before,sysState().lv)}
 function levelUp(a,b){$('lvm').textContent='Level '+a+' → '+b+' · '+rank(b);$('lvup').classList.add('on');$('lvok').focus()}
@@ -766,7 +817,6 @@ function vHome(){const t=today();
  const act=activeQ(),core=act.filter(x=>x.core),bonus=act.filter(x=>!x.core),dn=dayDone(t);
  const cdone=core.filter(x=>dn.includes(x.id)).length,pct=core.length?Math.round(cdone/core.length*100):0;
  const qrow=x=>{const on=dn.includes(x.id);return `<li class="q ${on?'on':''}"><button class="qbtn" data-q="${esc(x.id)}" aria-pressed="${on}"><span class="qchk" aria-hidden="true"></span><span class="qn">${esc(x.name)}</span><span class="qr">+${x.xp|0} XP · ${esc(x.stat)}</span></button>${ui.qedit?`<button class="ghost sm" data-qcore="${esc(x.id)}">${x.core?'Make bonus':'Make core'}</button><button class="ghost sm danger" data-qdel="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button>`:''}</li>`};
- const fr=ui.fresh&&Date.now()-ui.fresh.t<1100?ui.fresh:null;
  const rec=[];for(let i=13;i>=0;i--){const d=addDays(t,-i);const h=S.hist.find(x=>x.d===d);rec.push(`<i class="${d===t?(S.okT?'y':'')+' t':h?(h.ok?'y':'n'):''}" title="${esc(longDate(d))}${d===t?' (today)':h?(h.ok?': cleared':': failed'):''}"></i>`)}
  const sugg=SUGG.filter(x=>!act.some(y=>y.id===x.id));
  const edit=ui.qedit?`<h4>Add a quest</h4><form class="add qadd" data-qadd="1"><input name="qn" placeholder="New quest, like 'Walk 5,000 steps'" aria-label="New quest" autocomplete="off"><select name="qs" aria-label="Stat it trains">${STATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button class="btn">Add</button></form>${sugg.length?`<p class="hint" style="margin-top:10px">Suggested quests (tap to add as bonus, then "Make core" if you want it required):</p><div class="chips">${sugg.map(x=>`<button class="chip" data-qsug="${x.id}">+ ${esc(x.name)}</button>`).join('')}</div>`:''}`:'';
@@ -776,7 +826,7 @@ function vHome(){const t=today();
  return `<div class="pad"><div class="wrap">
  ${dk.ask?`<div class="banner"><span>Turn on reminders, the tray icon and Alt+Shift+N quick add.</span><button class="btn" id="perm">Turn on</button></div>`:''}
  <div class="wallbox"><section class="hero2" aria-label="Status">
-  <div class="wall bare"></div><div class="tint"></div><div class="wall lit ${pct?'':'none'} ${fr?'go':''}" style="--p:${pct>=100?100:pct};--pf:${fr?fr.from:pct};${fr?'animation-delay:-'+(Date.now()-fr.t)+'ms':''}" role="progressbar" aria-label="Core quests cleared today" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"></div>
+  <div class="wall lit"></div>
   <div class="bot">
    <div class="who2"><span class="lvbig" aria-label="Level ${S.lv}">${S.lv}</span><div><small>Level ${S.lv} · Seeker</small><b>Alex</b><small>${rank(S.lv)}</small></div></div>
    <div class="clock"><small>${S.okT?'New quest in':'Until midnight'}</small><b id="qclock">${left()}</b><small>${cdone} of ${core.length} core quests</small><small>${S.xp} XP total</small></div>
@@ -784,7 +834,7 @@ function vHome(){const t=today();
  </section>
  <div class="sysgrid">
  <section class="sys" aria-label="Daily quest"><div class="sys-h">Daily quest <small>clear the core to level up</small></div>
-  <h4>Core <small>required, miss one and you lose a level</small></h4><ul class="ql">${core.map(qrow2).join('')}</ul>
+  <h4>Core <small>skip one and MAP asks you why</small></h4><ul class="ql">${core.map(qrow2).join('')}</ul>
   <h4>Bonus <small>optional, extra XP and stats</small></h4><ul class="ql bon">${bonus.map(qrow2).join('')||'<li class="empty">None yet. Tap Edit quests to add some.</li>'}</ul>
   ${edit}
   <div class="qfoot"><button class="ghost sm" id="qedit">${ui.qedit?'Done editing':'Edit quests'}</button></div>
@@ -1113,11 +1163,11 @@ function dayDetail(d){const t=today(),S=sysState();const h=S.hist.find(x=>x.d===
  if(d<st)return `<div class="sys"><div class="sys-h">${L}</div><p class="empty">This was before you started on ${esc(longDate(st))}.</p></div>`;
  const dn=dayDone(d),core=dayCore(d),qm=new Map(qs().map(x=>[x.id,x]));const nm=id=>(qm.get(id)||SUGG.find(y=>y.id===id)||{name:'Removed quest'}).name;
  const ok=cleared(d);const res=d===t?(ok?'<b class="ok">Cleared</b>':'In progress'):(ok?'<b class="ok">Cleared</b>':'<b class="bad">Missed</b>');
- const lv=d===t?`Level ${S.base} → ${S.lv}`:h?`Level ${h.from} → ${h.to}`:'';
+ const lv=d===t?`Level ${S.base} → ${S.lv}`:h?h.from===h.to?`Level ${h.to}`:`Level ${h.from} → ${h.to}`:'';
  const bon=[...new Set([...activeQ().filter(x=>!x.core).map(x=>x.id),...dn])].filter(id=>!core.includes(id));const lqb=(id,c)=>{const on=dn.includes(id);return `<li><button class="lqb ${on?'y':'n'}" data-lq="${esc(id)}" data-ld="${d}" aria-pressed="${on}"><span class="lqm">${on?'✓':c?'✗':'○'}</span>${esc(nm(id))}</button></li>`};
  const pl=plan(d);const B=pl.blocks;
  return `<div class="sys"><div class="sys-h">${L} <small>${res}${lv?' · '+lv:''}</small></div>
-  <div class="logcols"><div><h4>Core quests <small>${core.filter(id=>dn.includes(id)).length}/${core.length}</small></h4><ul class="lq">${core.map(id=>lqb(id,true)).join('')||'<li>None set</li>'}</ul>
+  ${whyOf(d)&&!ok?`<p class="whyr">You said: “${esc(whyOf(d))}”</p>`:''}<div class="logcols"><div><h4>Core quests <small>${core.filter(id=>dn.includes(id)).length}/${core.length}</small></h4><ul class="lq">${core.map(id=>lqb(id,true)).join('')||'<li>None set</li>'}</ul>
   ${bon.length?`<h4>Bonus</h4><ul class="lq">${bon.map(id=>lqb(id,false)).join('')}</ul>`:''}<p class="hint" style="margin-top:8px">Forgot to tick something? Tap it to fix the record.</p></div>
   <div><h4>Schedule <small>${B.length?B.filter(b=>b.done).length+'/'+B.length+' done':''}</small></h4>${schedList(pl,d)}</div></div></div>`}
 function schedList(pl,d){const B=pl.blocks,T=pl.tasks;if(!B.length&&!T.length)return '<p class="empty">No schedule saved for this day.</p>';
@@ -1140,6 +1190,7 @@ function vLog(){const t=today(),S=sysState(),st=startDay();
  <div class="big3 logstats"><div><b>${esc(toDate(st).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</b><span>Started · day ${n}</span></div><div><b>${wins}/${n}</b><span>Days cleared${rate!=null?' · '+rate+'% of past days':''}</span></div><div><b>${S.streak} <small>/ ${S.best}</small></b><span>Streak / best</span></div><div><b>${S.lv}</b><span>Level · ${rank(S.lv)}</span></div></div>
  <div class="loggrid"><section><h3>Every day <small><i class="lg y"></i>cleared <i class="lg n"></i>missed <i class="lg t"></i>today</small></h3><div class="cal">${cal}</div></section>
  <section><h3>Day details <small>tap a day</small></h3>${dayDetail(sel)}</section></div>
+ ${whyLog()}
  <h3>Schedule history <small>from the Today tab</small></h3>
  ${sd.length?sd.map((d,i)=>{const pl=plan(d);const B=pl.blocks;return `<details class="sh" ${i===0?'open':''}><summary><b>${esc(toDate(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</b><small>${B.length} block${B.length===1?'':'s'}${B.length?' · '+B.filter(b=>b.done).length+' done':''}</small></summary>${schedList(pl,d)}</details>`}).join(''):'<p class="empty">Past schedules show up here starting tomorrow.</p>'}
  </div></div>`}
@@ -1317,7 +1368,7 @@ function render(){if(!loaded.i&&db!==false)return;
  const keepQ=ae&&ae.id==='q';const st=main.scrollTop;
  main.innerHTML=view.startsWith('space-')?vSpace(view.slice(6)):views[view]();if(view==='map'||view==='tasks')drawMap();main.scrollTop=st;
  if(keepQ){const qe=$('q');qe.focus();qe.setSelectionRange(qe.value.length,qe.value.length)}
- document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view||(a.hash==='#tasks'&&view.startsWith('space-'))));renderDrawer();later('dk',syncDesktop,400)}
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+view||(a.hash==='#tasks'&&view.startsWith('space-'))));renderDrawer();later('dk',syncDesktop,400);whyCheck()}
 function route(){const h=location.hash.slice(1);{const ae=document.activeElement;if(ae&&ae!==document.body&&$('main').contains(ae)&&ae.blur)ae.blur()}view=views[h]||h.startsWith('space-')?h:'home';if(h==='notes')view='journal';$('main').scrollTop=0;render()}
 addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>(view==='map'||view==='tasks')&&drawMap());ro.observe($('main'));
@@ -1408,7 +1459,7 @@ function syncDesktop(){const d=dk.api;if(!d||!loaded.i)return;const due=dueNow()
   const lst=due.slice(0,8).map(x=>({label:(x.due<today()?'⚠ ':'')+x.title.slice(0,48),click:()=>{d.window.show().catch(()=>{});openDrawer(x.id)}}));
   d.tray.set({icon:drawIcon(64,true),title:due.length?String(due.length):'',toolTip:due.length?due.length+' due or overdue':'All clear',menu:[{label:'Quick add…',click:quickAdd},{type:'separator'},...(lst.length?lst:[{label:'Nothing due',enabled:false}]),{type:'separator'},{label:'Open MAP',click:()=>{location.hash='#home';d.window.show().catch(()=>{})}}]}).catch(()=>{})}}
  remind()}
-function qRemind(){const d=dk.api;if(!d||dk.perms.notifications!=='granted'||!sysLoaded)return;const t=today();let k='';try{k=localStorage.getItem('hb-qnotified')||''}catch(e){}if(k===t||new Date().getHours()<20||cleared(t))return;const lft=activeQ().filter(x=>x.core&&!dayDone(t).includes(x.id)).map(x=>x.name);d.notification.show({body:'Daily Quest incomplete: '+lft.join(', ')+'. Finish before midnight or lose a level.'}).then(()=>{try{localStorage.setItem('hb-qnotified',t)}catch(e){}}).catch(()=>{})}
+function qRemind(){const d=dk.api;if(!d||dk.perms.notifications!=='granted'||!sysLoaded)return;const t=today();let k='';try{k=localStorage.getItem('hb-qnotified')||''}catch(e){}if(k===t||new Date().getHours()<20||cleared(t))return;const lft=activeQ().filter(x=>x.core&&!dayDone(t).includes(x.id)).map(x=>x.name);d.notification.show({body:'Daily Quest incomplete: '+lft.join(', ')+'. Finish before midnight or MAP asks you why.'}).then(()=>{try{localStorage.setItem('hb-qnotified',t)}catch(e){}}).catch(()=>{})}
 function remind(){qRemind();const d=dk.api;if(!d||dk.perms.notifications!=='granted')return;const t=today();let k='';try{k=localStorage.getItem('hb-notified')||''}catch(e){}
  if(k===t||new Date().getHours()<8)return;const due=dueNow();if(!due.length)return;
  const late=due.filter(x=>x.due<t).length,names=due.slice(0,3).map(x=>x.title).join(', ');
