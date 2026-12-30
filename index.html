@@ -598,6 +598,8 @@ main .wrap>.list .pill{color:#f4eedf}
  #tabbar a{width:52px}
 }
 </style>
+<style>#mebar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 8px 8px;padding:12px 16px;border-radius:10px;background:#15342e;color:#f4eedf;font-size:15px;line-height:1.4}#mebar span{flex:1 1 220px}
+@media(max-width:760px){#mebar{margin:0;border-radius:0}}</style>
 </head>
 <body>
 <script src="lock.js"></script>
@@ -630,6 +632,7 @@ const BASE_AREAS=[
  {id:'health',name:'Health',c:'#d19e2c'},
  {id:'faith',name:'Faith',c:'#f0a6ff'},
  {id:'creative',name:'Creative',c:'#ff4f8b'}];
+const ME_NAME='Alex';
 const DEF_SPACES=[
  {id:'creative',name:'Creative',areas:['creative'],c:'#c2185b',order:1},
  {id:'school',name:'School',areas:['school','apps'],c:'#1e5bb8',order:2},
@@ -1492,12 +1495,12 @@ const imp=document.createElement('input');imp.type='file';imp.accept='.json,appl
 imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)return;let data;try{data=JSON.parse(await f.text())}catch(e){}
  if(!data||data.map!==1){flash('That isn\'t a MAP backup file');return}if(!db){flash('Can\'t reach your saved stuff right now');return}
  let n=0;const clean=d=>d&&typeof d==='object'&&!Array.isArray(d)?JSON.parse(JSON.stringify(d)):null;
- for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['workouts',wks],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[]),...(repsUpd?[['repeats',{updated:repsUpd}]]:[]),...(billsUpd?[['bills',{updated:billsUpd}]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
+ for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['workouts',wks],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[]),...(repsUpd?[['repeats',{updated:repsUpd}]]:[]),...(billsUpd?[['bills',{updated:billsUpd}]]:[]),...(me?[['me',me]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
   if(!have||(d.updated||0)>(have.updated||0)){const {id:_,...body}=d;write(col+'/'+id,()=>db.doc(col+'/'+id).set(body));n++}}}
  flash(n?'Brought in '+n+' change'+(n>1?'s':''):'Nothing new in that file. You\'re up to date.')});
 async function backup(){if(!db||!loaded.i){flash('Still loading your stuff, try again in a second');return}
  const ex=o=>Object.fromEntries([...o].map(([id,x])=>{const {id:_,...d}=x;return [id,d]}));
- const sys={};if(sysCfg)sys.config=sysCfg;sys.journal={tabs:JSON.parse(JSON.stringify(JS)),updated:jsUpd||Date.now()};if(repsUpd)sys.repeats={rules:reps,updated:repsUpd};if(billsUpd)sys.bills={bills,updated:billsUpd};
+ const sys={};if(sysCfg)sys.config=sysCfg;sys.journal={tabs:JSON.parse(JSON.stringify(JS)),updated:jsUpd||Date.now()};if(repsUpd)sys.repeats={rules:reps,updated:repsUpd};if(billsUpd)sys.bills={bills,updated:billsUpd};if(me)sys.me=me;
  const data={map:1,backup:1,at:Date.now(),items:ex(items),pages:ex(pages),spaces:Object.fromEntries(spaceDocs),releases:ex(rels),days:Object.fromEntries(days),plans:Object.fromEntries(plans),workouts:Object.fromEntries([...wks].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),sys};
  const name='MAP backup '+today()+'.json',blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
  const n=items.size+pages.size;
@@ -1507,6 +1510,21 @@ async function backup(){if(!db||!loaded.i){flash('Still loading your stuff, try 
  try{localStorage.setItem('map-last-backup',String(Date.now()))}catch(e){}flash('Backup saved: '+name)}
 document.addEventListener('click',e=>{if(e.target.closest('#bak')){backup();return}const t=e.target.closest('#exp,#imp');if(!t)return;if(t.id==='exp')exportChanges();else imp.click()});
 
+/* keep: copies the personal bits still written in this file into the signed-in account (sys/me), then says so until it's tapped */
+let me=null,meTried=false,meState='';
+const meReady=d=>!!(d&&d.name&&/^data:image\//.test(d.photo||'')&&Array.isArray(d.quests)&&d.quests.length&&Array.isArray(d.areas)&&d.areas.length&&Array.isArray(d.spaces)&&d.spaces.length);
+const mePhoto=async()=>{const r=await fetch('street.jpg');if(!r.ok)throw Error('photo '+r.status);const b=await r.blob();return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)})};
+function meBar(st){if(st===meState)return;meState=st;let el=$('mebar');if(!st){el&&el.remove();return}
+ if(!el){el=document.createElement('div');el.id='mebar';el.setAttribute('role','status');$('main').before(el)}
+ el.innerHTML=st==='saved'?'<span><b>Saved to your account.</b> Your name, street photo, starter quests and zone names are in there now. Tell Claude you saw this.</span><button class="btn" id="meok">Got it</button>':st==='error'?'<span><b>Not saved yet.</b> MAP will try again the next time you open it.</span>':'<span>Saving your name, photo, quests and zones to your account…</span>'}
+async function meSync(s){const x=s.docs.find(d=>d.id==='me');me=x?{...x.data()}:null;if(OFF)return;
+ if(meReady(me)){if(me.seen){meBar('');return}
+  /* only say saved once the server has it, not just this device */
+  if(!s.metadata.fromCache&&x.pending===false)meBar('saved');else if(meState!=='saved')meBar('saving');return}
+ if(s.metadata.fromCache||meTried)return;meTried=true;meBar('saving');
+ try{const photo=await mePhoto();await db.doc('sys/me').set({...(me||{}),name:ME_NAME,quests:DEF_Q,areas:BASE_AREAS,spaces:DEF_SPACES,photo,updated:Date.now()})}catch(e){console.error(e);meBar('error')}}
+addEventListener('map-write-error',()=>{if(meState==='saving')meBar('error')});
+document.addEventListener('click',e=>{if(!e.target.closest('#meok')||!db)return;db.doc('sys/me').update({seen:Date.now()});meBar('')});
 /* boot */
 route();
 const timer=setTimeout(()=>{if(!loaded.i)$('sync').textContent='Still connecting…'},10000);
@@ -1520,6 +1538,7 @@ const timer=setTimeout(()=>{if(!loaded.i)$('sync').textContent='Still connecting
  db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='repeats'),x=d&&d.data();reps=(x&&Array.isArray(x.rules)?x.rules:[]).filter(r=>r&&r.id&&r.since);repsUpd=x&&x.updated||0;if(view==='today'||view==='log')render()},()=>{});
  db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='bills'),x=d&&d.data();bills=(x&&Array.isArray(x.bills)?x.bills:[]).filter(b=>b&&b.id&&b.name);billsUpd=x&&x.updated||0;if(x||!s.metadata.fromCache)billsOk=true;if(view==='today'||view==='tasks')render()},()=>{});
  db.collection('workouts').onSnapshot(s=>{wks.clear();s.docs.forEach(d=>{const x=d.data();if(x&&x.day&&x.type)wks.set(d.id,{...x,id:d.id})});if(wks.size||!s.metadata.fromCache)wkOk=true;if(view==='workouts')render()},()=>{});
+ db.collection('sys').onSnapshot(meSync,()=>{});
  db.collection('spaces').onSnapshot(s=>{spaceDocs.clear();s.docs.forEach(d=>spaceDocs.set(d.id,d.data()));render()},()=>{});
  db.collection('pages').onSnapshot(s=>{const ae=document.activeElement;s.docs.forEach(d=>{if(d.id===ui.page&&ae&&(ae.id==='pbody'||ae.id==='ptitle'))return;pages.set(d.id,{id:d.id,...d.data()})});if(view==='journal')render()},()=>{});
  sample=await window.MAPUSE('sample');if(ui.drawer)renderDrawer(true)})();
