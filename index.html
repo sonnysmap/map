@@ -515,6 +515,18 @@ main .pill.late{color:#b71007}.sys .pill.late{color:#ff8a7a}
 li:has(>.svrow){flex-wrap:wrap}.svrow{order:9;flex:1 0 100%;display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 4px}
 .svsel{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;max-width:100%}
 .svb{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fc4c02;border:1px solid #fc4c0266;border-radius:99px;padding:2px 7px;align-self:center;white-space:nowrap}</style>
+<style>.bamt{flex:none;font:800 19px/1 Figtree,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}.bamt small{font:500 13px Figtree,sans-serif;letter-spacing:0;color:var(--mute)}
+main .bills .bamt small,main .duelist .bamt small{color:#5f716a}
+.bills{border:1px solid #15342e22;border-radius:12px;margin:-12px 0 28px;padding:0 6px}.bills summary{display:flex;align-items:baseline;gap:12px;padding:14px 10px;cursor:pointer;list-style:none}.bills summary::-webkit-details-marker{display:none}
+.bills summary b{font:800 22px/1 Figtree,sans-serif;letter-spacing:-.03em}.bills summary span{flex:1;font-size:14px;color:#5f716a}.bills summary::after{content:"+";font:800 22px/1 Figtree,sans-serif}.bills[open] summary::after{content:"\2013"}
+.duelist .pill:not(.late):not(.today),.bills .pill:not(.late):not(.today){color:#f4eedf}
+.bills>.ghost{margin:6px 10px 14px}
+#bdlg{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:#000a;overflow:auto;padding:16px;--ink:#f4eedf;--mute:#e3dac5;--dim:#c8bea4;color:var(--ink)}#bdlg.on{display:grid}
+#bdlg form{background:#15342e;border-radius:18px;padding:20px;margin:0;width:min(460px,100%);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:12px}#bdlg h3{margin:0}
+#bdlg label{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;font-size:14px;color:var(--mute)}#bdlg input,#bdlg select{width:100%;min-width:0;font-size:16px}
+#bdlg .bauto{grid-template-columns:24px 1fr;gap:12px;color:var(--ink);font-size:15px;font-weight:600}#bdlg .bauto input{width:22px;height:22px;min-height:0;accent-color:#d19e2c}#bdlg .bauto small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+#bdlg .ghost{border-color:#f4eedf55}#bdlg .danger{color:#ff6a5c;border-color:#ff6a5c66}
+@media(max-width:760px){.billr{gap:8px}.bamt{font-size:17px}}</style>
 </head>
 <body>
 <script src="lock.js"></script>
@@ -843,12 +855,58 @@ function table(arr){const qq=ui.q.toLowerCase();let rows=arr;if(qq)rows=[...item
   ${shut?'':`<div class="tbl-wrap"><table class="nt"><thead><tr><th class="stc">Status</th><th>Project</th><th class="dlc">Deadline</th><th class="tgc">Tag</th><th class="arc">Area</th></tr></thead><tbody>${g.map(x=>trow(x,0)).join('')}</tbody></table></div>
   <form class="newrow" data-add='${esc(JSON.stringify({status:s.id,area:(arr[0]&&areaOf(arr[0]))||ui.defArea||'life'}))}'><span aria-hidden="true">+</span><input placeholder="New page" aria-label="New task in ${s.name}" autocomplete="off"></form>`}`}).join('')}
 
+/* bills: one doc, sys/bills. A bill is {id,name,amt,every:'month'|'year',first:'YYYY-MM-DD' or '',auto,lead,note,paid:last due date cleared} */
+let bills=[],billsUpd=0,billsOk=false;
+const billsReady=()=>{if(billsOk)return true;flash('Still syncing, try again in a second');return false};
+function saveBills(l){bills=l;billsUpd=Date.now();const body=JSON.parse(JSON.stringify({bills:l,updated:billsUpd}));if(db)write('sys/bills',()=>db.doc('sys/bills').set(body));render()}
+/* nth due date after the first one. The 31st lands on the last day of shorter months */
+function billAt(b,n){const f=toDate(b.first),m=f.getMonth()+(b.every==='year'?12:1)*n,last=new Date(f.getFullYear(),m+1,0).getDate();return ymd(new Date(f.getFullYear(),m,Math.min(f.getDate(),last)))}
+/* the due date to show: the oldest one not cleared yet. A bill that charges by itself never goes overdue */
+function billDue(b){if(!b.first)return null;const t=today();for(let n=0;n<1200;n++){const d=billAt(b,n);if((!b.paid||d>b.paid)&&(!b.auto||d>=t))return d}return null}
+const billLead=b=>b.lead>0?b.lead:b.every==='year'?7:3;
+const billRows=()=>bills.map(b=>({b,due:billDue(b)})).sort((x,y)=>(x.due||'0')<(y.due||'0')?-1:(x.due||'0')>(y.due||'0')?1:x.b.name.localeCompare(y.b.name));
+const billMoney=b=>b.amt?/^\d/.test(b.amt)?'$'+b.amt:b.amt:'';
+const billEvery=b=>!b.first?'No due date yet':b.every==='year'?'Every year on '+toDate(b.first).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Every month on the '+nth(toDate(b.first).getDate());
+function billRow({b,due},tick){const t=today(),cl=!due?'':due<t?'late':due===t?'today':'';const how=b.auto?'charges by itself':'you pay it';
+ return `<li class="trk billr">${tick?`<button class="chkwrap" data-billok="${esc(b.id)}" data-bd="${due}" aria-label="Mark paid: ${esc(b.name)}"><span class="chk"></span></button>`:''}<button class="ttl" data-billed="${esc(b.id)}">${esc(b.name)}<small>${tick?how:esc(billEvery(b))+(b.first&&!b.auto?' · '+how:'')}</small>${b.note?`<small>${esc(b.note)}</small>`:''}</button><b class="bamt">${esc(billMoney(b))||'<small>varies</small>'}</b>${due?`<span class="pill ${cl}">${esc(nice(due))}</span>`:`<button class="ghost sm" data-billed="${esc(b.id)}">Set date</button>`}</li>`}
+/* Today: from a few days before the due date until it clears */
+function billsToday(){const t=today(),L=billRows().filter(x=>x.due&&addDays(x.due,-billLead(x.b))<=t);return L.length?`<h4>Bills <small>due soon</small></h4><ul class="list">${L.map(x=>billRow(x,1)).join('')}</ul>`:''}
+/* Tasks: bills sit in the same Overdue / Due today / Next 7 days doors as quests */
+const billsIn=k=>{const t=today(),wk=addDays(t,7);return billRows().filter(({due:d})=>d&&(k==='late'?d<t:k==='tod'?d===t:k==='soon'?d>t&&d<=wk:false))};
+const billList=k=>{const L=billsIn(k);return L.length?`<ul class="list">${L.map(x=>billRow(x,1)).join('')}</ul>`:''};
+function billZone(){const L=billRows(),nx=L.find(x=>x.due);
+ return `<details class="bills" ${ui.bills?'open':''}><summary><b>Bills</b><span>${!L.length?'Add one and it shows up before it\'s due':nx?'Next: '+esc(nx.b.name)+(billMoney(nx.b)?', '+esc(billMoney(nx.b)):'')+', '+esc(nice(nx.due)):'None have a due date yet'}</span></summary>${L.length?`<ul class="list">${L.map(x=>billRow(x)).join('')}</ul>`:''}<button class="ghost" data-billed="new">+ Add a bill</button></details>`}
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.bills'))ui.bills=e.target.open},true);
+let bdOpen=null;
+function openBill(id){const b=id==='new'?{name:'',amt:'',every:'month',first:'',auto:true,note:''}:bills.find(x=>x.id===id);if(!b)return;const due=billDue(b)||'';bdOpen={id,due};
+ let el=$('bdlg');if(!el){el=document.createElement('div');el.id='bdlg';document.body.appendChild(el)}
+ el.innerHTML=`<form class="badd" role="dialog" aria-modal="true" aria-label="Bill"><h3>${id==='new'?'New bill':'Bill'}</h3>
+ <label>Name<input name="n" value="${esc(b.name)}" autocomplete="off" maxlength="80" required></label>
+ <label>Amount<input name="a" value="${esc(b.amt||'')}" autocomplete="off" maxlength="40" placeholder="Leave empty if it changes"></label>
+ <label>Next due<input type="date" name="d" value="${esc(due)}"></label>
+ <label>Repeats<select name="r"><option value="month" ${b.every!=='year'?'selected':''}>Every month</option><option value="year" ${b.every==='year'?'selected':''}>Every year</option></select></label>
+ <label class="bauto"><input type="checkbox" name="c" ${b.auto?'checked':''}><span>Charges by itself<small>Clears the day after. Otherwise it stays until you check it off.</small></span></label>
+ <label>Note<input name="o" value="${esc(b.note||'')}" autocomplete="off" maxlength="200"></label>
+ <span class="rdb">${id==='new'?'':'<button type="button" class="ghost danger" data-billdel="1">Delete</button>'}<button type="button" class="ghost" data-billx="1">Cancel</button><button class="btn">Save</button></span></form>`;
+ el.classList.add('on');if(id==='new')el.querySelector('[name=n]').focus()}
+function closeBill(){bdOpen=null;const el=$('bdlg');el&&el.classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bdOpen)closeBill()});
+document.addEventListener('click',e=>{if(e.target.id==='bdlg'){closeBill();return}const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.billed){if(billsReady())openBill(d.billed);return}
+ if(d.billx){closeBill();return}
+ if(d.billok){if(!billsReady())return;const b=bills.find(x=>x.id===d.billok);if(!b)return;const was=b.paid||'';const set=p=>saveBills(bills.map(x=>x.id===b.id?{...x,paid:p}:x));set(d.bd);const n=billDue(bills.find(x=>x.id===b.id));flash(b.name+' paid.'+(n?' Next one: '+toDate(n).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''),()=>set(was));return}
+ if(d.billdel&&bdOpen){const b=bills.find(x=>x.id===bdOpen.id);closeBill();if(!b||!billsReady())return;saveBills(bills.filter(x=>x.id!==b.id));flash('Deleted "'+b.name+'"',()=>saveBills([...bills,b]))}});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.closest('#bdlg'))return;e.preventDefault();if(!bdOpen||!billsReady())return;const o=bdOpen,name=f.n.value.trim();if(!name){f.n.focus();return}
+ const old=bills.find(x=>x.id===o.id),v={name,amt:f.a.value.trim().replace(/^\$/,''),every:f.r.value,auto:f.c.checked,note:f.o.value.trim()},d=f.d.value;
+ /* a new date or a new rhythm starts the count again from that date */
+ if(!old||d!==o.due||v.every!==old.every){v.first=d;v.paid=''}
+ closeBill();if(old)saveBills(bills.map(x=>x.id===old.id?{...x,...v}:x));else saveBills([...bills,{id:uid(),...v}]);flash('Saved '+name)});
 /* TASKS */
 const DUE=[['late','Overdue','Nothing overdue.'],['tod','Due today','Nothing due today.'],['soon','Next 7 days','Nothing due in the next 7 days.'],['fin','Done this week','Nothing finished in the last 7 days.']];
 function dueBox(){const t=today(),wk=addDays(t,7);const all=[...items.values()],open=all.filter(x=>isOpen(x)&&x.status!=='idea');
  const L={late:open.filter(x=>x.due&&x.due<t).sort(sortTasks),tod:open.filter(x=>x.due===t),soon:open.filter(x=>x.due>t&&x.due<=wk).sort(sortTasks),fin:all.filter(x=>x.status==='done'&&x.doneAt&&x.doneAt>addDays(t,-7)).sort((a,b)=>b.doneAt.localeCompare(a.doneAt))};
- const k=ui.due||(L.late.length?'late':L.tod.length?'tod':'soon');
- return `<div class="due4" role="group" aria-label="What's due">${DUE.map(([id,n])=>`<button data-due4="${id}" aria-pressed="${id===k}" class="${id==='late'&&L.late.length?'hot':''}"><b>${L[id].length}</b>${n}</button>`).join('')}</div><div class="duelist">${list(L[k],1)||`<p class="empty">${DUE.find(x=>x[0]===k)[2]}</p>`}</div>`}
+ const nB={late:billsIn('late').length,tod:billsIn('tod').length,soon:billsIn('soon').length,fin:0};const k=ui.due||(L.late.length+nB.late?'late':L.tod.length+nB.tod?'tod':'soon');
+ return `<div class="due4" role="group" aria-label="What's due">${DUE.map(([id,n])=>`<button data-due4="${id}" aria-pressed="${id===k}" class="${id==='late'&&L.late.length+nB.late?'hot':''}"><b>${L[id].length+nB[id]}</b>${n}</button>`).join('')}</div><div class="duelist">${billList(k)+list(L[k],1)||`<p class="empty">${DUE.find(x=>x[0]===k)[2]}</p>`}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-due4]');if(!b)return;ui.due=b.dataset.due4;render()});
 function vSettings(){return `<div class="pad"><div class="wrap"><h2 class="strip s-settings">Settings</h2><div class="setpage">
  ${OFF?`<div class="banner" style="margin-top:36px"><span>You're on the offline copy. Changes save on this computer. When you're back online, save them and bring them into MAP.</span><button class="btn" id="exp">Save changes for MAP</button></div>`:`${svCard()}<div class="banner bak" style="margin-top:36px"><span><b>Backup</b><br>Save a copy of everything in MAP to your phone, computer or Google Drive. Restore puts back anything missing, and brings in offline-copy changes too.</span><span class="bakbtns"><button class="btn" id="bak">Download backup</button><button class="ghost" id="imp">Restore from file</button></span></div>`}</div></div></div>`}
@@ -857,6 +915,7 @@ function vTasks(){const sp=spaces();const arr=tops().filter(x=>inSpace(x,ui.spac
  return `<div class="pad"><div class="wrap"><h2 class="strip s-tasks">Tasks</h2>
  ${addBar({},'Add a quest… try "pay rent fri #money"')}<p class="hint">Picks up today, tomorrow, fri or 12/20, and tags like #school, #money or #tiktok. Each finished task is +10 XP.</p>
  ${dueBox()}
+ ${billZone()}
  <div class="chips"><button class="chip" data-sp="all" aria-pressed="${ui.space==='all'}">All</button>${sp.map(s=>`<button class="chip" data-sp="${s.id}" aria-pressed="${ui.space===s.id}">${esc(s.name)}</button>`).join('')}<span style="flex:1"></span><input class="search" id="q" type="search" placeholder="Search" value="${esc(ui.q)}" aria-label="Search tasks"></div>
  ${table(arr)}
  <div class="zone"><h3>Zones</h3><div class="tiles">${tiles}</div></div>
@@ -1044,6 +1103,7 @@ function dayPanel(d,isToday){const pl=plan(d);const nm=new Date().getHours()*60+
  <section class="sys"><div class="sys-h">${isToday?'To do today':'To do tomorrow'} <small>${td.filter(x=>!x.done).length} left</small></div>
   ${tl?`<ul class="list">${tl}</ul>`:''}
   <form class="add" data-padd="${d}"><input name="t" placeholder="${isToday?'Add something for today…':'Top 3 for tomorrow…'}" aria-label="Add a to-do" autocomplete="off"><button class="btn">Add</button></form>
+  ${isToday?billsToday():''}
   ${due.length?`<h4>${isToday?'Due today or overdue':'Due tomorrow'} <small>from Tasks</small></h4><ul class="list">${due.map(x=>`<li class="trk dr" draggable="true" data-drag="${esc(x.title)}" data-src="${x.id}"><span class="grip" aria-hidden="true">⋮⋮</span><button class="chkwrap" data-tog="${x.id}" aria-label="Mark done: ${esc(x.title)}"><span class="chk"></span></button><button class="ttl" data-open="${x.id}">${esc(x.title||'Untitled')}<small>${esc(A(areaOf(x)).name)}${x.due<d?' · overdue':''}</small>${onS(x.id)}</button><button class="x sch" data-tosched="${esc(x.title)}" data-src="${x.id}" data-pd="${d}" title="Add to schedule" aria-label="Add ${esc(x.title)} to schedule">⏱</button></li>`).join('')}</ul>`:''}
  </section></div>`}
 function vToday(){const t=today(),tm=addDays(t,1);const L=d=>toDate(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -1265,18 +1325,18 @@ function offlineDb(){const KEY='map-offline-data';let S;try{S=JSON.parse(localSt
  const fire=c=>(L[c]||[]).forEach(cb=>cb(snap(c)));
  return {_all:()=>S,collection:c=>({onSnapshot:cb=>{(L[c]=L[c]||[]).push(cb);setTimeout(()=>cb(snap(c)),0);return()=>{}}}),
   doc:p=>{const [c,i]=p.split('/');S[c]=S[c]||{};return {set:async d=>{S[c][i]=JSON.parse(JSON.stringify(d));persist();fire(c)},update:async d=>{S[c][i]={...(S[c][i]||{}),...JSON.parse(JSON.stringify(d))};persist();fire(c)},delete:async()=>{delete S[c][i];persist();fire(c)}}}}}
-function exportChanges(){const data={map:1,at:Date.now(),items:Object.fromEntries([...items].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),pages:Object.fromEntries([...pages].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),spaces:Object.fromEntries(spaceDocs),releases:Object.fromEntries([...rels].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys:{...(sysCfg?{config:sysCfg}:{}),...(repsUpd?{repeats:{rules:reps,updated:repsUpd}}:{})}};
+function exportChanges(){const data={map:1,at:Date.now(),items:Object.fromEntries([...items].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),pages:Object.fromEntries([...pages].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),spaces:Object.fromEntries(spaceDocs),releases:Object.fromEntries([...rels].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys:{...(sysCfg?{config:sysCfg}:{}),...(repsUpd?{repeats:{rules:reps,updated:repsUpd}}:{}),...(billsUpd?{bills:{bills,updated:billsUpd}}:{})}};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='MAP changes '+today()+'.json';document.body.appendChild(a);a.click();a.remove();flash('Saved. Open MAP online and tap "Bring in offline changes".')}
 const imp=document.createElement('input');imp.type='file';imp.accept='.json,application/json';imp.hidden=true;document.body.appendChild(imp);
 imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)return;let data;try{data=JSON.parse(await f.text())}catch(e){}
  if(!data||data.map!==1){flash('That isn\'t a MAP backup file');return}if(!db){flash('Can\'t reach your saved stuff right now');return}
  let n=0;const clean=d=>d&&typeof d==='object'&&!Array.isArray(d)?JSON.parse(JSON.stringify(d)):null;
- for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[]),...(repsUpd?[['repeats',{updated:repsUpd}]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
+ for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[]),...(repsUpd?[['repeats',{updated:repsUpd}]]:[]),...(billsUpd?[['bills',{updated:billsUpd}]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
   if(!have||(d.updated||0)>(have.updated||0)){const {id:_,...body}=d;write(col+'/'+id,()=>db.doc(col+'/'+id).set(body));n++}}}
  flash(n?'Brought in '+n+' change'+(n>1?'s':''):'Nothing new in that file. You\'re up to date.')});
 async function backup(){if(!db||!loaded.i){flash('Still loading your stuff, try again in a second');return}
  const ex=o=>Object.fromEntries([...o].map(([id,x])=>{const {id:_,...d}=x;return [id,d]}));
- const sys={};if(sysCfg)sys.config=sysCfg;sys.journal={tabs:JSON.parse(JSON.stringify(JS)),updated:jsUpd||Date.now()};if(repsUpd)sys.repeats={rules:reps,updated:repsUpd};
+ const sys={};if(sysCfg)sys.config=sysCfg;sys.journal={tabs:JSON.parse(JSON.stringify(JS)),updated:jsUpd||Date.now()};if(repsUpd)sys.repeats={rules:reps,updated:repsUpd};if(billsUpd)sys.bills={bills,updated:billsUpd};
  const data={map:1,backup:1,at:Date.now(),items:ex(items),pages:ex(pages),spaces:Object.fromEntries(spaceDocs),releases:ex(rels),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys};
  const name='MAP backup '+today()+'.json',blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
  const n=items.size+pages.size;
@@ -1297,6 +1357,7 @@ const timer=setTimeout(()=>{if(!loaded.i)$('sync').textContent='Still connecting
  db.collection('releases').onSnapshot(s=>{rels.clear();s.docs.forEach(d=>rels.set(d.id,{id:d.id,...d.data(),...(relPend[d.id]||{})}));if(view==='sonny')render()},()=>{});
  db.collection('plans').onSnapshot(s=>{plans.clear();s.docs.forEach(d=>plans.set(d.id,{...d.data()}));if(!s.metadata.fromCache)plansLoaded=true;if(view==='today'||view==='log')render()},()=>{plansLoaded=true});
  db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='repeats'),x=d&&d.data();reps=(x&&Array.isArray(x.rules)?x.rules:[]).filter(r=>r&&r.id&&r.since);repsUpd=x&&x.updated||0;if(view==='today'||view==='log')render()},()=>{});
+ db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='bills'),x=d&&d.data();bills=(x&&Array.isArray(x.bills)?x.bills:[]).filter(b=>b&&b.id&&b.name);billsUpd=x&&x.updated||0;if(x||!s.metadata.fromCache)billsOk=true;if(view==='today'||view==='tasks')render()},()=>{});
  db.collection('spaces').onSnapshot(s=>{spaceDocs.clear();s.docs.forEach(d=>spaceDocs.set(d.id,d.data()));render()},()=>{});
  db.collection('pages').onSnapshot(s=>{const ae=document.activeElement;s.docs.forEach(d=>{if(d.id===ui.page&&ae&&(ae.id==='pbody'||ae.id==='ptitle'))return;pages.set(d.id,{id:d.id,...d.data()})});if(view==='journal')render()},()=>{});
  sample=await window.MAPUSE('sample');if(ui.drawer)renderDrawer(true)})();
