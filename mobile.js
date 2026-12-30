@@ -7,6 +7,7 @@ const IC={
  tasks:I('<circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.8 2.8 5.4-5.7"/>'),
  journal:I('<path d="M6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z"/><path d="M8.5 3v18M12 8h4M12 11.5h4"/>'),
  today:I('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/>'),
+ workouts:I('<path d="M3 9.5v5M6.5 6.5v11M17.5 6.5v11M21 9.5v5M6.5 12h11"/>'),
  log:I('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.2h4.2"/><path d="M12 7.5V12l3 2"/>'),
  menu:I('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')
 };
@@ -43,7 +44,7 @@ function build(){
  top.innerHTML=`<button type="button" data-go="log" aria-label="Log">${IC.log}</button><button type="button" id="mmenu" aria-label="Settings">${IC.menu}</button>`;
  h.appendChild(top);
  const bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('aria-label','Sections');
- bar.innerHTML=`<a href="#home" aria-label="Home">${IC.home}</a><a href="#tasks" aria-label="Tasks">${IC.tasks}</a><a href="#sonny" aria-label="SONNY"><span class="shine"></span></a><a href="#journal" aria-label="Journal">${IC.journal}</a><a href="#today" aria-label="Today">${IC.today}</a>`;
+ bar.innerHTML=`<a href="#home" aria-label="Home">${IC.home}</a><a href="#tasks" aria-label="Tasks">${IC.tasks}</a><a href="#sonny" aria-label="SONNY"><span class="shine"></span></a><a href="#journal" aria-label="Journal">${IC.journal}</a><a href="#today" aria-label="Today">${IC.today}</a><a href="#workouts" aria-label="Workouts">${IC.workouts}</a>`;
  m.after(bar);
  const scrim=document.createElement('div');scrim.id='mscrim';
  const sh=document.createElement('div');sh.id='msheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Settings');

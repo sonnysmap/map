@@ -520,13 +520,67 @@ main .bills .bamt small,main .duelist .bamt small{color:#5f716a}
 #bdlg .bauto{grid-template-columns:24px 1fr;gap:12px;color:var(--ink);font-size:15px;font-weight:600}#bdlg .bauto input{width:22px;height:22px;min-height:0;accent-color:#d19e2c}#bdlg .bauto small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 #bdlg .ghost{border-color:#f4eedf55}#bdlg .danger{color:#ff6a5c;border-color:#ff6a5c66}
 @media(max-width:760px){.billr{gap:8px}.bamt{font-size:17px}}</style>
+<style>.s-workouts{--at:100% 74%;--z:135%}
+.wkgo{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.wkwall{padding:22px clamp(14px,2.6vw,36px) 22px;--cols:minmax(0,230px) 84px minmax(0,1fr) 118px}
+.wkwall .big3{border-top:0;padding-top:0;margin:0}
+.wkwall h3{margin:26px 0 2px;color:#f4eedf}
+.wkwall .chips{margin:16px 0 0}.wkwall .chip[aria-pressed=false]{background:#1c4038}
+.wk0{font:700 clamp(20px,2.6vw,30px)/1.25 Figtree,sans-serif;letter-spacing:-.01em;max-width:24em;margin:14px 0 18px}
+ul.wkrs,ul.wks{list-style:none;margin:0;padding:0}
+.wkr>button,.wkdays,.wkax{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;width:100%;background:none;border:0;text-align:left;color:inherit;padding:0}
+.wkr{border-top:2px solid #1c4038}.wkrs .wkr:first-child{border-top:0}
+.wkr>button{min-height:92px;padding:8px 0}.wkr>button:hover{background:#1c403877}
+.wkn b{display:block;font-weight:700;font-size:19px;line-height:1.2;letter-spacing:-.01em}.wkn small{display:block;font-size:14px;line-height:1.35;color:#e3dac5;margin-top:3px}
+.wkf,.wkl{font:800 20px/1 Figtree,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#c8bea4;text-align:right}
+.wkl{font-size:clamp(34px,3.6vw,50px);color:#f4eedf;letter-spacing:-.045em;text-align:left}
+.wkf small,.wkl small{display:block;font:500 13px/1.2 Figtree,sans-serif;letter-spacing:0;color:#e3dac5;margin-top:4px;white-space:nowrap}
+.wkc{position:relative;display:block;height:74px}
+.wkc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.wkc polyline{fill:none;stroke:#d19e2c;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.wkc i{position:absolute}
+.gl{top:0;bottom:0;width:1px;background:#f4eedf1c}
+.pt{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#d19e2c;box-shadow:0 0 0 2px #15342e}.pt.end{width:14px;height:14px;margin:-7px 0 0 -7px}
+.many .pt:not(.end){width:4px;height:4px;margin:-2px 0 0 -2px;box-shadow:none}
+.xh{display:none;top:0;bottom:0;width:1px;background:#f4eedf}.on-x .xh{display:block}
+.wkdays{margin-top:20px}.wkdays .wkn{grid-column:1/3}.wkdays .wkc{height:26px}.dy{top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#d19e2c;box-shadow:0 0 0 1px #15342e}
+.wkax .wkc{grid-column:3;height:22px}.wkax small{position:absolute;top:2px;font-size:13px;color:#c8bea4;white-space:nowrap;padding-left:0}
+.wks{padding:0 0 12px}.wks button{display:grid;grid-template-columns:90px 130px minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:44px;padding:10px 12px;margin:0 0 3px;background:#1c4038;border:0;border-radius:3px;color:#f4eedf;text-align:left;font-size:15px;font-variant-numeric:tabular-nums}.wks button:hover{background:#25524a}.wks small{font-size:14px;color:#e3dac5}
+#wkall{margin-top:10px;border-color:#f4eedf55}
+main .wrap>.list .pill{color:#f4eedf}
+#wdlg{position:fixed;inset:0;display:none;place-items:start center;z-index:25;background:#000a;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));--ink:#f4eedf;--mute:#e3dac5;--dim:#c8bea4;color:var(--ink)}#wdlg.on{display:grid}
+#wdlg form{background:#15342e;border-radius:18px;padding:18px clamp(14px,3vw,24px) 20px;width:min(560px,100%);display:flex;flex-direction:column;gap:12px;margin:auto 0}
+.wdh{display:flex;justify-content:space-between;align-items:center}.wdh h3{margin:0}
+#wdlg input,#wdlg select{background:#0f2620;border:1px solid #f4eedf22;border-radius:10px;color:var(--ink);min-height:46px;padding:0 12px;font-size:16px;width:100%;color-scheme:dark}
+#wdlg input::placeholder{color:#c8bea4aa}
+#wdlg label{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.wku{display:flex;align-items:center;gap:8px;color:var(--ink)}#wdlg .wku input{width:92px;font-weight:800;font-size:22px;text-align:center}
+.wkpace{margin:-4px 0 0 92px;min-height:1.5em;font-weight:700;color:#e8c46a}
+.wkag small{color:var(--mute);font-size:14px;display:block;margin-bottom:6px}.wkag span{display:flex;gap:8px;flex-wrap:wrap}.wkag .chip{min-height:44px}
+.wke{border:0;border-top:2px solid #1c4038;margin:4px 0 0;padding:14px 0 0;min-width:0}
+.wkeh{display:grid;grid-template-columns:minmax(0,1fr) 116px 40px;gap:6px;align-items:center}#wdlg .wkeh>input{font-weight:700}#wdlg .wkeh>*{padding:0 10px}#wdlg .wkeh .x{padding:0}#wdlg input::-webkit-calendar-picker-indicator{cursor:pointer}#wdlg input[list]::-webkit-calendar-picker-indicator{display:none!important}.wkeh .x{width:40px}
+.wklast{display:block;font-size:14px;color:var(--mute);margin:6px 2px}.wklast:empty{margin:4px}
+.wkset{display:flex;align-items:center;gap:8px;margin:0 0 6px}.wkset span{width:44px;flex:none;font-size:14px;color:var(--mute)}.wkset i{font-style:normal;font-size:14px;color:var(--mute);white-space:nowrap}#wdlg .wkset input{width:78px;text-align:center;font-weight:800;font-size:19px;padding:0 4px}.wkset .x{margin-left:auto}
+#wdlg .ghost{border-color:#f4eedf55}#wdlg .danger{color:#ff6a5c;border-color:#ff6a5c66}#wkae{align-self:flex-start}
+@media(max-width:760px){
+ .wkgo .btn{flex:1 1 40%}.wkgo .ghost{flex:1 1 100%}
+ .wkwall{--cols:62px minmax(0,1fr) 98px;padding:18px 12px}
+ .wkwall .big3 span{font-size:13px}
+ .wkr>button{gap:6px 16px;padding:14px 0 12px}.wkr .wkn{grid-column:1/-1}.wkr .wkc{height:62px}
+ .wkf{text-align:left;font-size:17px}.wkl{font-size:34px}.wkf small{font-size:12px}
+ .wkdays,.wkax{gap:0 16px}
+ .wkdays .wkn{grid-column:1/-1;margin-bottom:8px}.wkdays .wkc{grid-column:2}.wkax .wkc{grid-column:2}
+ .wks button{grid-template-columns:64px 108px minmax(0,1fr);gap:8px;padding:10px 8px;font-size:14px}
+ .wkax small:nth-child(even){display:none}
+ #tabbar a{width:52px}
+}
+</style>
 </head>
 <body>
 <script src="lock.js"></script>
 <header>
   <h1><i aria-hidden="true"></i>MAP</h1>
   <nav id="nav" aria-label="Sections">
-    <a href="#home">HOME</a><a href="#tasks">TASKS</a><a href="#sonny">SONNY</a><a href="#journal">JOURNAL</a><a href="#today">TODAY</a><a href="#log">LOG</a>
+    <a href="#home">HOME</a><a href="#tasks">TASKS</a><a href="#sonny">SONNY</a><a href="#journal">JOURNAL</a><a href="#today">TODAY</a><a href="#workouts">WORKOUTS</a><a href="#log">LOG</a>
   </nav>
   <button class="ghost" id="inst"></button><button class="ghost" id="gear" type="button" onclick="location.hash='settings'">Settings</button><span id="sync">Loading…</span>
 </header>
@@ -1090,6 +1144,150 @@ function vLog(){const t=today(),S=sysState(),st=startDay();
  ${sd.length?sd.map((d,i)=>{const pl=plan(d);const B=pl.blocks;return `<details class="sh" ${i===0?'open':''}><summary><b>${esc(toDate(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</b><small>${B.length} block${B.length===1?'':'s'}${B.length?' · '+B.filter(b=>b.done).length+' done':''}</small></summary>${schedList(pl,d)}</details>`}).join(''):'<p class="empty">Past schedules show up here starting tomorrow.</p>'}
  </div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-logd]');if(!b||view!=='log')return;ui.logd=b.dataset.logd;render()});
+/* WORKOUTS: one doc per workout in workouts/{id}. {type:'run',day,mi,secs} {type:'gym',day,name,ex:[{n,k,sets:[{w,r}]}]} {type:'other',day,name,mins}. k: lb weight, reps bodyweight, sec hold */
+const wks=new Map();let wkOk=false;
+const WK={lb:'Weight',reps:'Bodyweight',sec:'Hold'};
+const wkSort=(a,b)=>a.day<b.day?-1:a.day>b.day?1:(a.created||0)-(b.created||0);
+const wkList=()=>[...wks.values()].sort(wkSort);
+const wkKey=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase();
+const wkNum=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const wkR=(n,d=1)=>String(+n.toFixed(d));
+const mmss=s=>{s=Math.round(s);const h=Math.floor(s/3600);return (h?h+':'+pad(Math.floor(s/60)%60):Math.floor(s/60))+':'+pad(s%60)};
+function saveWk(w){w={...w,updated:Date.now()};wks.set(w.id,w);const {id,...d}=w,body=JSON.parse(JSON.stringify(d));if(db)write('workouts/'+id,()=>db.doc('workouts/'+id).set(body));render()}
+function dropWk(id){wks.delete(id);if(db)write('workouts/'+id,()=>db.doc('workouts/'+id).delete());render()}
+/* the set a lift is judged by: heaviest, then most reps */
+const wkVal=(k,s)=>k==='lb'?s.w+Math.min(s.r,30)*.15:s.r;
+const wkTop=e=>e.sets.reduce((b,s)=>!b||wkVal(e.k,s)>wkVal(e.k,b)?s:b,null);
+const wkFig=(k,s)=>k==='lb'?[wkR(s.w,2),'lb × '+s.r]:k==='sec'?(s.r>=60?[mmss(s.r),'min']:[s.r,'sec']):[s.r,s.r===1?'rep':'reps'];
+const wkSets=e=>{if(e.k!=='lb')return e.sets.map(s=>s.r).join(', ')+(e.k==='sec'?' sec':' reps');let out=[],last=null;e.sets.forEach(s=>{if(last&&last.w===s.w)last.r.push(s.r);else out.push(last={w:s.w,r:[s.r]})});return out.map(x=>wkR(x.w,2)+' × '+x.r.join(', ')).join(' · ')};
+/* everything that can get better, as one row each: {key,name,pts:[{day,id,v,fig,txt}],gain(first,last)} */
+function wkRows(from){const L=wkList().filter(w=>w.day>=from),out=[];const runs=L.filter(w=>w.type==='run'&&w.mi>0);
+ const timed=runs.filter(w=>w.secs>0);
+ if(timed.length)out.push({key:'pace',name:'Running pace',low:1,pts:timed.map(w=>({day:w.day,id:w.id,v:-w.secs/w.mi,fig:[mmss(w.secs/w.mi),'per mile'],txt:wkR(w.mi,2)+' mi in '+mmss(w.secs)})),gain:(a,b)=>{const d=Math.round(b.v)-Math.round(a.v);return d?mmss(Math.abs(d))+(d>0?' faster':' slower'):'Same pace'}});
+ if(runs.length)out.push({key:'dist',name:'Running distance',pts:runs.map(w=>({day:w.day,id:w.id,v:w.mi,fig:[wkR(w.mi,2),'mi'],txt:w.secs?mmss(w.secs)+', '+mmss(w.secs/w.mi)+' per mile':'No time logged'})),gain:(a,b)=>{const d=+(b.v-a.v).toFixed(2);return d?wkR(Math.abs(d),2)+' mi '+(d>0?'farther':'shorter'):'Same distance'}});
+ const m=new Map();L.forEach(w=>w.type==='gym'&&(w.ex||[]).forEach(e=>{const s=e.sets&&e.sets.length&&wkTop(e);if(!s)return;const k=e.k+'|'+wkKey(e.n);if(!m.has(k))m.set(k,{key:k,k:e.k,pts:[]});const r=m.get(k);r.name=e.n;r.pts.push({day:w.day,id:w.id,s,v:wkVal(e.k,s),fig:wkFig(e.k,s),txt:wkSets(e)})}));
+ const lifts=[...m.values()].sort((a,b)=>b.pts.length-a.pts.length||(a.name<b.name?-1:1));
+ lifts.forEach(r=>{r.gain=(a,b)=>{if(r.k==='lb'){const d=+(b.s.w-a.s.w).toFixed(2);if(d)return (d>0?'+':'−')+wkR(Math.abs(d),2)+' lb';}
+  const d=b.s.r-a.s.r,u=r.k==='sec'?' sec':Math.abs(d)===1?' rep':' reps';return d?(d>0?'+':'−')+Math.abs(d)+u:'Holding steady'}});
+ return [...out,...lifts]}
+const wkDay=d=>toDate(d).toLocaleDateString(undefined,{month:'short',day:'numeric',...(d.slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})});
+/* one time axis for the whole wall, so every row lines up */
+function wkAxis(from){const t=today();let a=from;if(dayGap(a,t)<14)a=addDays(t,-14);const span=dayGap(a,t);const x=d=>+(dayGap(a,d)/span*100).toFixed(2);const tk=[];
+ if(span<80){for(let d=addDays(a,(8-toDate(a).getDay())%7);d<=t;d=addDays(d,7))tk.push([d,toDate(d).toLocaleDateString(undefined,{month:'short',day:'numeric'})])}
+ else{const f=toDate(a);for(let i=f.getDate()===1?0:1;;i++){const q=new Date(f.getFullYear(),f.getMonth()+i,1);const d=ymd(q);if(d>t)break;tk.push([d,q.toLocaleDateString(undefined,q.getMonth()||span<300?{month:'short'}:{year:'numeric'})])}}
+ const step=Math.ceil(tk.length/6);return {x,ticks:tk.filter((_,i)=>i%step===0).filter(([d])=>x(d)<96)}}
+function wkRow(r,ax){const P=r.pts,a=P[0],b=P[P.length-1],lo=Math.min(...P.map(p=>p.v)),hi=Math.max(...P.map(p=>p.v));
+ const y=v=>hi===lo?50:+(88-(v-lo)/(hi-lo)*76).toFixed(2),open=ui.wkr===r.key,best=P.reduce((m,p)=>p.v>m.v?p:m,a);
+ const g=P.length<2?'First time '+wkDay(a.day):r.gain(a,b)+' since '+wkDay(a.day),sub=g+(best.v>b.v&&best!==a?'. Best '+best.fig.join(' '):'');
+ const pts=JSON.stringify(P.map(p=>[ax.x(p.day),wkDay(p.day)+': '+p.fig.join(' ')]));
+ return `<li class="wkr ${P.length>20?'many':''} ${open?'open':''}"><button data-wkr="${esc(r.key)}" data-pts="${esc(pts)}" aria-expanded="${open}"><span class="wkn"><b>${esc(r.name)}</b><small data-sub="${esc(sub)}">${esc(sub)}</small></span>
+  <span class="wkf">${P.length>1?`${esc(a.fig[0])}<small>${esc(a.fig[1])}</small>`:''}</span>
+  <span class="wkc" aria-hidden="true">${ax.ticks.map(([d])=>`<i class="gl" style="left:${ax.x(d)}%"></i>`).join('')}${P.length>1?`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${P.map(p=>ax.x(p.day)+','+y(p.v)).join(' ')}"/></svg>`:''}${P.map((p,i)=>`<i class="pt ${i===P.length-1?'end':''}" style="left:${ax.x(p.day)}%;top:${y(p.v)}%"></i>`).join('')}<i class="xh"></i></span>
+  <span class="wkl">${esc(b.fig[0])}<small>${esc(b.fig[1])}</small></span></button>
+  ${open?`<ul class="wks">${[...P].reverse().map(p=>`<li><button data-wked="${esc(p.id)}"><span>${esc(wkDay(p.day))}</span><b>${esc(p.fig.join(' '))}</b><small>${esc(p.txt)}</small></button></li>`).join('')}</ul>`:''}</li>`}
+const wkTitle=w=>w.type==='run'?wkR(w.mi,2)+' mi run':w.name||(w.type==='gym'?'Gym':'Workout');
+const wkMeta=w=>[w.type==='run'?(w.secs?mmss(w.secs)+', '+mmss(w.secs/w.mi)+' per mile':''):w.type==='gym'?(w.ex||[]).map(e=>e.n+' '+wkFig(e.k,wkTop(e)).join(' ')).join(', '):w.mins?w.mins+' min':'',w.note||''].filter(Boolean);
+function vWorkouts(){const L=wkList(),t=today(),dr=wkDraft();
+ const go=`<div class="wkgo">${[['run','Log a run'],['gym','Log gym'],['other','Log something else']].map(([k,n])=>`<button class="${k==='other'?'ghost':'btn'}" data-wknew="${k}">${dr&&dr.type===k?'Finish '+(k==='run'?'your run':k==='gym'?'your gym log':'your log'):n}</button>`).join('')}</div>`;
+ const head=`<div class="pad"><div class="wrap"><h2 class="strip s-workouts">Workouts</h2>${go}`;
+ if(!L.length)return head+`<div class="wallbox wkwall"><p class="wk0">${wkOk?'Log your first run or gym day. From the second one on, you\'ll see what changed.':'Loading your workouts…'}</p></div></div></div>`;
+ const old=dayGap(L[0].day,t)>100,rg=old?(ui.wkrg||'90'):'all',cut=rg==='all'?L[0].day:addDays(t,-rg);const inR=L.filter(w=>w.day>=cut);
+ const from=rg==='all'?L[0].day:cut,ax=wkAxis(from),R=wkRows(from);const runs=R.filter(r=>r.key==='pace'||r.key==='dist'),lifts=R.filter(r=>!runs.includes(r)),few=ui.wkall?lifts:lifts.slice(0,6);
+ const wk=wkOf(t),mi=inR.reduce((s,w)=>s+(w.type==='run'?w.mi:0),0);
+ const axis=`<div class="wkax" aria-hidden="true"><span class="wkc">${ax.ticks.map(([d,n])=>`<small style="left:${ax.x(d)}%">${esc(n)}</small>`).join('')}</span></div>`;
+ const when=rg==='all'?'since '+wkDay(L[0].day):rg==='90'?'in the last 3 months':'in the last year';
+ return head+`<div class="wallbox wkwall">
+ <div class="big3"><div><b>${L.filter(w=>w.day>=wk).length}</b><span>This week</span></div><div><b>${inR.length}</b><span>Workouts ${when}</span></div><div><b>${wkR(mi)}</b><span>Miles ${when}</span></div></div>
+ ${old?`<div class="chips" role="group" aria-label="How far back">${[['90','3 months'],['365','1 year'],['all','All']].map(([k,n])=>`<button class="chip" data-wkrg="${k}" aria-pressed="${rg===k}">${n}</button>`).join('')}</div>`:''}
+ <div class="wkdays"><span class="wkn"><b>Days you trained</b></span><span class="wkc" role="img" aria-label="${new Set(inR.map(w=>w.day)).size} days">${[...new Set(inR.map(w=>w.day))].map(d=>`<i class="dy" style="left:${ax.x(d)}%" title="${esc(wkDay(d))}"></i>`).join('')}</span></div>
+ ${runs.length?`<h3>Runs</h3><ul class="wkrs">${runs.map(r=>wkRow(r,ax)).join('')}</ul>`:''}
+ ${lifts.length?`<h3>Gym <small>your top set each time</small></h3><ul class="wkrs">${few.map(r=>wkRow(r,ax)).join('')}</ul>${lifts.length>few.length||ui.wkall&&lifts.length>6?`<button class="ghost sm" id="wkall">${ui.wkall?'Show fewer':'Show all '+lifts.length+' exercises'}</button>`:''}`:''}
+ ${R.length?axis:''}</div>
+ <h3>Every workout</h3><ul class="list">${[...L].reverse().slice(0,ui.wkmore||12).map(w=>`<li class="trk"><button class="ttl" data-wked="${esc(w.id)}">${esc(wkTitle(w))}${wkMeta(w).map(x=>`<small>${esc(x)}</small>`).join('')}</button><span class="pill">${esc(nice(w.day))}</span></li>`).join('')}</ul>${L.length>(ui.wkmore||12)?'<button class="ghost" id="wkmore">Show older</button>':''}
+ </div></div>`}
+/* the log sheet. A new one is kept as a draft on this device until it's saved, so closing MAP mid-workout loses nothing */
+let wd=null;
+function wkDraft(){try{const d=JSON.parse(localStorage.getItem('map-wdraft'));return d&&['run','gym','other'].includes(d.type)?d:null}catch(e){return null}}
+function keepDraft(){if(!wd||wd.id)return;try{localStorage.setItem('map-wdraft',JSON.stringify(wd))}catch(e){}}
+const clearDraft=()=>{try{localStorage.removeItem('map-wdraft')}catch(e){}};
+const wkBlank=()=>({n:'',k:'lb',sets:[{w:'',r:''}]});
+/* last time this exercise was done, before the day being logged */
+function wkLast(n,k){const q=wkKey(n);if(!q)return null;for(const w of wkList().reverse()){if(wd&&(w.id===wd.id||w.day>wd.day)||w.type!=='gym')continue;const e=(w.ex||[]).find(e=>wkKey(e.n)===q&&(!k||e.k===k));if(e)return {e,day:w.day}}return null}
+const wkTouched=d=>d.type==='run'?d.mi||d.min||d.sec||d.note:d.type==='other'?d.name||d.mins||d.note:d.name||d.note||d.ex.some(e=>e.n||e.sets.some(s=>s.w||s.r));
+function openWk(type,id){const w=id&&wks.get(id);
+ if(w)wd=w.type==='run'?{id,type:'run',day:w.day,mi:w.mi,min:w.secs?Math.floor(w.secs/60):'',sec:w.secs?pad(w.secs%60):'',note:w.note||''}:w.type==='gym'?{id,type:'gym',day:w.day,name:w.name||'',note:w.note||'',ex:JSON.parse(JSON.stringify(w.ex||[]))}:{id,type:'other',day:w.day,name:w.name||'',mins:w.mins||'',note:w.note||''};
+ else{const d=wkDraft();if(d&&d.type===type)wd=d;else if(d&&wkTouched(d)){flash('Finish or discard the workout you started first');wd=d}else wd={type,day:today(),mi:'',min:'',sec:'',name:'',mins:'',note:'',ex:[wkBlank()]}}
+ if(!$('wdlg')){const el=document.createElement('div');el.id='wdlg';document.body.appendChild(el)}
+ drawWk();$('wdlg').classList.add('on');$('wdlg').scrollTop=0;const f=$('wdlg').querySelector(wd.type==='run'?'[data-wf=mi]':wd.type==='other'?'[data-wf=name]':'[data-we]');if(f&&!w&&matchMedia('(pointer:fine)').matches)f.focus()}
+function closeWk(){if(wd&&!wd.id){if(wkTouched(wd))keepDraft();else clearDraft()}wd=null;const el=$('wdlg');el&&el.classList.remove('on');render()}
+/* which quest a workout ticks: guessed from the quest's name, and always shown before saving */
+const wkQs=()=>sysLoaded&&wd&&!wd.id&&wd.day>=startDay()&&wd.day<=today()?activeQ().filter(x=>!dayDone(wd.day).includes(x.id)):[];
+function wkQ(){const L=wkQs();if(wd.quest!==undefined)return L.find(x=>x.id===wd.quest)||null;const re=wd.type==='run'?/\b(run|running|jog|cardio)\b/i:wd.type==='gym'?/\b(gym|lift|lifting|weights?)\b/i:null;return re&&L.find(x=>re.test(x.name))||null}
+const wkQBox=()=>{const L=wkQs(),q=wkQ();return L.length?`<label>Tick quest<select data-wf="quest"><option value="">None</option>${L.map(x=>`<option value="${esc(x.id)}" ${q&&q.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''};
+const wkPace=()=>{const s=wkNum(wd.min)*60+wkNum(wd.sec),m=wkNum(wd.mi);return s&&m?mmss(s/m)+' per mile':''};
+function drawWk(){const D=wd,f=(k,extra)=>`data-wf="${k}" value="${esc(D[k]??'')}" autocomplete="off" ${extra||''}`;let body='';
+ if(D.type==='run')body=`<label>Distance<span class="wku"><input ${f('mi','inputmode="decimal" placeholder="0"')} aria-label="Miles"> mi</span></label><label>Time<span class="wku"><input ${f('min','inputmode="numeric" placeholder="0"')} aria-label="Minutes"> min <input ${f('sec','inputmode="numeric" placeholder="00"')} aria-label="Seconds"> sec</span></label><p class="wkpace" id="wkpace" aria-live="polite">${wkPace()}</p>`;
+ if(D.type==='other')body=`<label>What<input ${f('name','maxlength="60" placeholder="Basketball, yoga, a long walk"')}></label><label>How long<span class="wku"><input ${f('mins','inputmode="numeric" placeholder="0"')} aria-label="Minutes"> min</span></label>`;
+ if(D.type==='gym'){const seen=new Set(),again=D.id?[]:wkList().reverse().filter(w=>w.type==='gym'&&(w.ex||[]).length&&!seen.has(wkKey(w.name))&&seen.add(wkKey(w.name))).slice(0,4);
+  const names=[...new Map(wkList().flatMap(w=>w.type==='gym'?(w.ex||[]).map(e=>[wkKey(e.n),e.n]):[])).values()];
+  body=`<label>Name<input ${f('name','maxlength="60" placeholder="Push day, legs"')}></label>${again.length&&!D.ex.some(e=>e.n)?`<div class="wkag"><small>Start from last time</small><span>${again.map(w=>`<button type="button" class="chip" data-wkag="${esc(w.id)}">${esc(w.name||wkDay(w.day))}</button>`).join('')}</span></div>`:''}
+  <datalist id="wknames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  ${D.ex.map((e,i)=>{const l=wkLast(e.n,e.k);return `<fieldset class="wke"><div class="wkeh"><input data-we="${i}" list="wknames" value="${esc(e.n)}" placeholder="Exercise" aria-label="Exercise" maxlength="60" autocomplete="off"><select data-wk="${i}" aria-label="How it's measured">${Object.entries(WK).map(([k,n])=>`<option value="${k}" ${e.k===k?'selected':''}>${n}</option>`).join('')}</select><button type="button" class="x" data-wkxe="${i}" aria-label="Remove exercise">×</button></div>
+   <small class="wklast">${l?'Last time: '+esc(wkSets(l.e)):''}</small>
+   ${e.sets.map((s,j)=>`<div class="wkset"><span>Set ${j+1}</span>${e.k==='lb'?`<input data-ws="${i}.${j}.w" inputmode="decimal" value="${esc(s.w)}" aria-label="Pounds, set ${j+1}"><i>lb ×</i>`:''}<input data-ws="${i}.${j}.r" inputmode="numeric" value="${esc(s.r)}" aria-label="${e.k==='sec'?'Seconds':'Reps'}, set ${j+1}"><i>${e.k==='sec'?'sec':'reps'}</i><button type="button" class="x" data-wkxs="${i}.${j}" aria-label="Remove set ${j+1}">×</button></div>`).join('')}
+   <button type="button" class="ghost sm" data-wkas="${i}">+ Set</button></fieldset>`}).join('')}
+  <button type="button" class="ghost" id="wkae">+ Exercise</button>`}
+ const nm={run:'run',gym:'gym',other:'workout'}[D.type];
+ $('wdlg').innerHTML=`<form role="dialog" aria-modal="true" aria-labelledby="wdt" novalidate><div class="wdh"><h3 id="wdt">${D.id?'Edit':D.type==='gym'?'Log':'Log a'} ${nm}</h3><button type="button" class="x" id="wkclose" aria-label="Close">×</button></div>
+ <label>Day<input type="date" data-wf="day" value="${esc(D.day)}" max="${today()}"></label>${body}
+ <label>Note<input ${f('note','maxlength="300"')}></label>${`<div id="wkqb">${wkQBox()}</div>`}
+ <div class="rdb"><button type="button" class="ghost danger" id="${D.id?'wkdel':'wkdis'}">${D.id?'Delete':'Discard'}</button><button class="btn">Save</button></div></form>`}
+const reWk=(sel)=>{const el=$('wdlg'),s=el.scrollTop;keepDraft();drawWk();el.scrollTop=s;if(sel){const f=el.querySelector(sel);f&&f.focus()}};
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!wd||!t.closest('#wdlg'))return;
+ if(d.wf&&d.wf!=='quest')wd[d.wf]=t.value;
+ if(d.we)wd.ex[+d.we].n=t.value;
+ if(d.ws){const [i,j,k]=d.ws.split('.');wd.ex[+i].sets[+j][k]=t.value}
+ const p=$('wkpace');if(p)p.textContent=wkPace();keepDraft()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!wd||!t.closest('#wdlg'))return;
+ if(d.wf==='quest'){wd.quest=t.value||null;keepDraft()}
+ if(d.wf==='day'){if(!t.value||t.value>today())wd.day=t.value=today();$('wkqb').innerHTML=wkQBox()}
+ if(d.wk){wd.ex[+d.wk].k=t.value;reWk(`[data-wk="${d.wk}"]`)}
+ /* a known exercise brings its own way of measuring and last time's numbers. Runs a beat later so a tap on another field isn't lost */
+ if(d.we){const i=+d.we,x=wd.ex[i],l=wkLast(x.n);if(l&&!x.sets.some(s=>s.w||s.r)){x.k=l.e.k;x.sets=l.e.sets.map(s=>({w:s.w??'',r:''}));}
+  setTimeout(()=>{if(!wd)return;const a=document.activeElement,ad=a&&a.dataset||{};const s=ad.ws?`[data-ws="${ad.ws}"]`:ad.wk?`[data-wk="${ad.wk}"]`:ad.wf?`[data-wf="${ad.wf}"]`:a&&a.id&&a.closest('#wdlg')?'#'+a.id:'';reWk(s)},180)}});
+function wkBuild(){const D=wd,base={id:D.id||uid(),type:D.type,day:D.day,note:String(D.note||'').trim().slice(0,300),created:(D.id&&wks.get(D.id)||{}).created||Date.now()};const bad=(m,sel)=>{flash(m);const f=$('wdlg').querySelector(sel);f&&f.focus();return null};
+ if(D.type==='run'){const mi=+wkNum(D.mi).toFixed(2);if(!mi)return bad('How far did you run?','[data-wf=mi]');return {...base,mi,secs:Math.round(wkNum(D.min)*60+wkNum(D.sec))}}
+ if(D.type==='other'){const name=String(D.name||'').trim();if(!name)return bad('What did you do?','[data-wf=name]');return {...base,name:name.slice(0,60),mins:Math.round(wkNum(D.mins))}}
+ const ex=[];for(let i=0;i<D.ex.length;i++){const e=D.ex[i],n=String(e.n||'').trim().replace(/\s+/g,' ');let sets=e.sets.map(s=>({w:wkNum(s.w),r:Math.round(wkNum(s.r))})).filter(s=>s.r>0);
+  if(!n&&!sets.length)continue;if(!n)return bad('Name that exercise first',`[data-we="${i}"]`);if(!sets.length)return bad('Add '+(e.k==='sec'?'seconds':'reps')+' for '+n+', or remove it',`[data-ws="${i}.0.r"]`);
+  if(e.k==='lb'&&sets.some(s=>!s.w))return bad('Add the weight for '+n+', or switch it to Bodyweight',`[data-ws="${i}.${e.sets.findIndex(s=>wkNum(s.r)&&!wkNum(s.w))}.w"]`);
+  ex.push({n:n.slice(0,60),k:e.k,sets:e.k==='lb'?sets:sets.map(s=>({r:s.r}))})}
+ if(!ex.length)return bad('Add at least one exercise','[data-we="0"]');return {...base,name:String(D.name||'').trim().slice(0,60),ex}}
+/* what this workout beat, compared with everything before it */
+function wkBeat(w){const R=wkRows('0000');for(const r of R){const me=r.pts.filter(p=>p.id===w.id),was=r.pts.filter(p=>p.id!==w.id);if(!me.length||!was.length)continue;const v=Math.max(...me.map(p=>p.v));if(v>Math.max(...was.map(p=>p.v))){const p=me.find(p=>p.v===v);return r.key==='pace'?'Fastest pace yet, '+p.fig.join(' '):r.key==='dist'?'Longest run yet, '+p.fig.join(' '):r.name+' best yet, '+p.fig.join(' ')}}return ''}
+document.addEventListener('submit',e=>{if(!e.target.closest('#wdlg'))return;e.preventDefault();if(!wd)return;if(!db){flash('Still loading, try again in a second');return}
+ const w=wkBuild();if(!w)return;const isNew=!wd.id,q=isNew?wkQ():null;if(isNew)clearDraft();wd=null;$('wdlg').classList.remove('on');saveWk(w);
+ if(q){if(w.day===today())toggleQ(q.id);else toggleQDay(w.day,q.id)}
+ const b=isNew?wkBeat(w):'';flash((b?b+'.':'Saved '+wkTitle(w)+'.')+(q?' Ticked '+q.name+'.':''))});
+document.addEventListener('click',e=>{if(e.target.id==='wdlg'){if(wd&&!wd.id)closeWk();return}const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.wknew){openWk(d.wknew);return}if(d.wked){openWk(null,d.wked);return}
+ if(d.wkr){ui.wkr=ui.wkr===d.wkr?null:d.wkr;render();return}if(d.wkrg){ui.wkrg=d.wkrg;render();return}
+ if(t.id==='wkall'){ui.wkall=!ui.wkall;render();return}if(t.id==='wkmore'){ui.wkmore=(ui.wkmore||12)+30;render();return}
+ if(!wd||!t.closest('#wdlg'))return;
+ if(t.id==='wkclose'){closeWk();return}
+ if(t.id==='wkdis'){const old=wd;clearDraft();wd=null;$('wdlg').classList.remove('on');render();if(wkTouched(old))flash('Discarded',()=>{wd=old;keepDraft();openWk(old.type)});return}
+ if(t.id==='wkdel'){const w=wks.get(wd.id);wd=null;$('wdlg').classList.remove('on');if(w){dropWk(w.id);flash('Deleted '+wkTitle(w),()=>saveWk(w))}return}
+ if(t.id==='wkae'){wd.ex.push(wkBlank());reWk(`[data-we="${wd.ex.length-1}"]`);return}
+ if(d.wkas){const x=wd.ex[+d.wkas],l=x.sets[x.sets.length-1];x.sets.push({w:l?l.w:'',r:''});reWk(`[data-ws="${d.wkas}.${x.sets.length-1}.r"]`);return}
+ if(d.wkxe){wd.ex.splice(+d.wkxe,1);if(!wd.ex.length)wd.ex.push(wkBlank());reWk();return}
+ if(d.wkxs){const [i,j]=d.wkxs.split('.');const S=wd.ex[+i].sets;S.splice(+j,1);if(!S.length)S.push({w:'',r:''});reWk();return}
+ if(d.wkag){const w=wks.get(d.wkag);if(!w)return;wd.name=w.name||'';wd.ex=w.ex.map(e=>({n:e.n,k:e.k,sets:e.sets.map(s=>({w:s.w??'',r:''}))}));reWk('[data-ws="0.0.r"]');return}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wd)closeWk()});
+/* point at a row to read any session; it goes back when you leave */
+function wkPoint(e){const b=e.target.closest&&e.target.closest('[data-pts]');document.querySelectorAll('.wkr .on-x').forEach(x=>{if(x!==b){x.classList.remove('on-x');const s=x.querySelector('[data-sub]');s.textContent=s.dataset.sub}});if(!b)return;
+ const c=b.querySelector('.wkc').getBoundingClientRect(),px=(e.clientX-c.left)/c.width*100,s=b.querySelector('[data-sub]');if(px<-3||px>103){b.classList.remove('on-x');s.textContent=s.dataset.sub;return}
+ const p=JSON.parse(b.dataset.pts).reduce((m,x)=>Math.abs(x[0]-px)<Math.abs(m[0]-px)?x:m);b.classList.add('on-x');b.querySelector('.xh').style.left=p[0]+'%';s.textContent=p[1]}
+document.addEventListener('pointermove',e=>{if(view==='workouts')wkPoint(e)});
 /* drawer */
 function openDrawer(id){ui.drawer=id;$('drawer').classList.add('on');$('drawer').setAttribute('aria-hidden','false');$('scrim').classList.add('on');renderDrawer(true)}
 function closeDrawer(){ui.drawer=null;$('drawer').classList.remove('on');$('drawer').setAttribute('aria-hidden','true');$('scrim').classList.remove('on')}
@@ -1112,7 +1310,7 @@ function renderDrawer(force){const it=items.get(ui.drawer);if(!it){if(ui.drawer)
  <p class="hint" id="aimsg" style="margin-top:8px"></p>`}
 
 /* render */
-const views={home:vHome,tasks:vTasks,map:vMap,journal:vJournal,sonny:vSonny,today:vToday,log:vLog,settings:vSettings};
+const views={home:vHome,tasks:vTasks,map:vMap,journal:vJournal,sonny:vSonny,today:vToday,log:vLog,settings:vSettings,workouts:vWorkouts};
 function render(){if(!loaded.i&&db!==false)return;
  const main=$('main');const ae=document.activeElement;
  if(main.contains(ae)&&ae.matches('#ptitle,#pbody,.add input,.newrow input,.cin[data-tag],.sn-in')&&(ae.value||ae.matches('.cin,.sn-in'))){renderDrawer();later('dk',syncDesktop,400);return}
@@ -1237,19 +1435,19 @@ function offlineDb(){const KEY='map-offline-data';let S;try{S=JSON.parse(localSt
  const fire=c=>(L[c]||[]).forEach(cb=>cb(snap(c)));
  return {_all:()=>S,collection:c=>({onSnapshot:cb=>{(L[c]=L[c]||[]).push(cb);setTimeout(()=>cb(snap(c)),0);return()=>{}}}),
   doc:p=>{const [c,i]=p.split('/');S[c]=S[c]||{};return {set:async d=>{S[c][i]=JSON.parse(JSON.stringify(d));persist();fire(c)},update:async d=>{S[c][i]={...(S[c][i]||{}),...JSON.parse(JSON.stringify(d))};persist();fire(c)},delete:async()=>{delete S[c][i];persist();fire(c)}}}}}
-function exportChanges(){const data={map:1,at:Date.now(),items:Object.fromEntries([...items].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),pages:Object.fromEntries([...pages].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),spaces:Object.fromEntries(spaceDocs),releases:Object.fromEntries([...rels].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys:{...(sysCfg?{config:sysCfg}:{}),...(repsUpd?{repeats:{rules:reps,updated:repsUpd}}:{}),...(billsUpd?{bills:{bills,updated:billsUpd}}:{})}};
+function exportChanges(){const data={map:1,at:Date.now(),items:Object.fromEntries([...items].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),pages:Object.fromEntries([...pages].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),spaces:Object.fromEntries(spaceDocs),releases:Object.fromEntries([...rels].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),days:Object.fromEntries(days),plans:Object.fromEntries(plans),workouts:Object.fromEntries([...wks].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),sys:{...(sysCfg?{config:sysCfg}:{}),...(repsUpd?{repeats:{rules:reps,updated:repsUpd}}:{}),...(billsUpd?{bills:{bills,updated:billsUpd}}:{})}};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='MAP changes '+today()+'.json';document.body.appendChild(a);a.click();a.remove();flash('Saved. Open MAP online and tap "Bring in offline changes".')}
 const imp=document.createElement('input');imp.type='file';imp.accept='.json,application/json';imp.hidden=true;document.body.appendChild(imp);
 imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)return;let data;try{data=JSON.parse(await f.text())}catch(e){}
  if(!data||data.map!==1){flash('That isn\'t a MAP backup file');return}if(!db){flash('Can\'t reach your saved stuff right now');return}
  let n=0;const clean=d=>d&&typeof d==='object'&&!Array.isArray(d)?JSON.parse(JSON.stringify(d)):null;
- for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[]),...(repsUpd?[['repeats',{updated:repsUpd}]]:[]),...(billsUpd?[['bills',{updated:billsUpd}]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
+ for(const [col,cur] of [['items',items],['pages',pages],['spaces',spaceDocs],['releases',rels],['days',days],['plans',plans],['workouts',wks],['sys',new Map([...(sysCfg?[['config',sysCfg]]:[]),...(jsUpd?[['journal',{updated:jsUpd}]]:[]),...(repsUpd?[['repeats',{updated:repsUpd}]]:[]),...(billsUpd?[['bills',{updated:billsUpd}]]:[])])]]){for(const [id,raw] of Object.entries(data[col]||{})){const d=clean(raw);if(!d||!/^[\w-]{1,80}$/.test(id))continue;const have=cur.get(id);
   if(!have||(d.updated||0)>(have.updated||0)){const {id:_,...body}=d;write(col+'/'+id,()=>db.doc(col+'/'+id).set(body));n++}}}
  flash(n?'Brought in '+n+' change'+(n>1?'s':''):'Nothing new in that file. You\'re up to date.')});
 async function backup(){if(!db||!loaded.i){flash('Still loading your stuff, try again in a second');return}
  const ex=o=>Object.fromEntries([...o].map(([id,x])=>{const {id:_,...d}=x;return [id,d]}));
  const sys={};if(sysCfg)sys.config=sysCfg;sys.journal={tabs:JSON.parse(JSON.stringify(JS)),updated:jsUpd||Date.now()};if(repsUpd)sys.repeats={rules:reps,updated:repsUpd};if(billsUpd)sys.bills={bills,updated:billsUpd};
- const data={map:1,backup:1,at:Date.now(),items:ex(items),pages:ex(pages),spaces:Object.fromEntries(spaceDocs),releases:ex(rels),days:Object.fromEntries(days),plans:Object.fromEntries(plans),sys};
+ const data={map:1,backup:1,at:Date.now(),items:ex(items),pages:ex(pages),spaces:Object.fromEntries(spaceDocs),releases:ex(rels),days:Object.fromEntries(days),plans:Object.fromEntries(plans),workouts:Object.fromEntries([...wks].map(([id,x])=>{const {id:_,...d}=x;return [id,d]})),sys};
  const name='MAP backup '+today()+'.json',blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
  const n=items.size+pages.size;
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File([blob],name,{type:'application/json'});
@@ -1270,6 +1468,7 @@ const timer=setTimeout(()=>{if(!loaded.i)$('sync').textContent='Still connecting
  db.collection('plans').onSnapshot(s=>{plans.clear();s.docs.forEach(d=>plans.set(d.id,{...d.data()}));if(!s.metadata.fromCache)plansLoaded=true;if(view==='today'||view==='log')render()},()=>{plansLoaded=true});
  db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='repeats'),x=d&&d.data();reps=(x&&Array.isArray(x.rules)?x.rules:[]).filter(r=>r&&r.id&&r.since);repsUpd=x&&x.updated||0;if(view==='today'||view==='log')render()},()=>{});
  db.collection('sys').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='bills'),x=d&&d.data();bills=(x&&Array.isArray(x.bills)?x.bills:[]).filter(b=>b&&b.id&&b.name);billsUpd=x&&x.updated||0;if(x||!s.metadata.fromCache)billsOk=true;if(view==='today'||view==='tasks')render()},()=>{});
+ db.collection('workouts').onSnapshot(s=>{wks.clear();s.docs.forEach(d=>{const x=d.data();if(x&&x.day&&x.type)wks.set(d.id,{...x,id:d.id})});if(wks.size||!s.metadata.fromCache)wkOk=true;if(view==='workouts')render()},()=>{});
  db.collection('spaces').onSnapshot(s=>{spaceDocs.clear();s.docs.forEach(d=>spaceDocs.set(d.id,d.data()));render()},()=>{});
  db.collection('pages').onSnapshot(s=>{const ae=document.activeElement;s.docs.forEach(d=>{if(d.id===ui.page&&ae&&(ae.id==='pbody'||ae.id==='ptitle'))return;pages.set(d.id,{id:d.id,...d.data()})});if(view==='journal')render()},()=>{});
  sample=await window.MAPUSE('sample');if(ui.drawer)renderDrawer(true)})();
