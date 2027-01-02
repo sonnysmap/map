@@ -34,18 +34,29 @@ async function verify(){
 }
 async function unlock(auto){
   if(busy)return;busy=true;err.textContent='';
-  try{if(await verify()){el.hidden=true;hiddenAt=0}}
+  try{if(await verify()){stopPw();el.hidden=true;hiddenAt=0}}
   catch(e){if(auto===true)return;err.textContent=e&&e.name==='NotAllowedError'?'Didn\'t work. Tap to try again.':'Couldn\'t unlock: '+(e&&e.name||e)}
   finally{busy=false}
 }
 function lock(){if(!localStorage.getItem(KEY))return;el.hidden=false;err.textContent=''}
 el.querySelector('.go').addEventListener('click',()=>unlock());
-el.querySelector('.alt').addEventListener('click',()=>{
-  // turn the lock off and sign out, so the password is needed instead
-  localStorage.removeItem(KEY);
+// "Use my password instead": sign out, and take the lock off only once the password screen is up behind it.
+// PW remembers the request across the reload that signing out does, and while MAP is still loading.
+const PW='map-lock-pw';let pwObs=null,pwOut=false,pwTimer=0;
+function pwStep(){
+  if(document.getElementById('login')){stopPw();localStorage.removeItem(KEY);el.hidden=true;return}
+  if(pwOut)return;
   const so=[...document.querySelectorAll('header button')].find(b=>b.textContent.trim()==='Sign out');
-  if(so)so.click();else{el.hidden=true;location.reload()}
-});
+  if(so){pwOut=true;so.click()}
+}
+function stopPw(){sessionStorage.removeItem(PW);pwObs&&pwObs.disconnect();pwObs=null;pwOut=false;clearTimeout(pwTimer)}
+function usePassword(){
+  stopPw();sessionStorage.setItem(PW,'1');err.textContent='Opening the password screen…';
+  pwObs=new MutationObserver(pwStep);pwObs.observe(document.documentElement,{childList:true,subtree:true});
+  pwTimer=setTimeout(()=>{stopPw();err.textContent='That didn\'t work. Tap to try again.'},20000);
+  pwStep();
+}
+el.querySelector('.alt').addEventListener('click',usePassword);
 
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
@@ -84,5 +95,5 @@ const mo=new MutationObserver(()=>{const h=document.querySelector('header');if(h
 mo.observe(document.documentElement,{childList:true,subtree:true});
 
 // locked at start
-if(localStorage.getItem(KEY)&&ok){lock();unlock(true)}
+if(localStorage.getItem(KEY)&&ok){lock();sessionStorage.getItem(PW)?usePassword():unlock(true)}
 })();
